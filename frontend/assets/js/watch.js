@@ -59,8 +59,9 @@
     el.addEventListener("dblclick", e => { if (skip(e)) return; clearTimeout(t); toggleFS(); });
   }
 
-  // Nút nổi góc trên bên phải khung phim (dùng cho video thật vì thanh điều khiển là của trình duyệt)
-  /* ----- Tua theo bước (5/10/15/30/60 giây) + menu cài đặt tiếng Việt (thay menu gốc của trình duyệt) ----- */
+  /* ----- Tua theo bước (5/10/15/30/60 giây) + menu cài đặt ⚙ tiếng Việt.
+     Video thật: giữ nguyên menu ⋮ mặc định của trình duyệt (tốc độ, tải xuống, hình trong hình),
+     thêm cụm nút nổi góc trên bên phải: tua lùi, tua tới, ⚙, chế độ rạp, toàn màn hình. ----- */
   const STEP_KEY = "p3_seek_step", STEPS = [5, 10, 15, 30, 60], RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
   let step = STEPS.includes(+localStorage.getItem(STEP_KEY)) ? +localStorage.getItem(STEP_KEY) : 10;
   let ctl = null; // trình phát hiện tại: {seek(giây), rate(), setRate(x), pip?, download?}
@@ -150,7 +151,6 @@
       <a class="bc" href="${D(m)}">${esc(m.t)} ›</a>
       <h1>${epName(m,s,epNum(m,s,e))}</h1>
       <div class="meta"><span>${I.srv} Máy chủ riêng</span><span class="chip g chip s">Bản dịch 6.0</span><span>${dur(m,s,e)}</span><span>Phát hành ${day0(m,s)}</span><span>${fmt(views(m)%900+1)} lượt xem</span></div>
-      <div class="tn"><span class="fi">${I.flag}</span><div><b>Tập này dùng bản dịch 6.0</b><small>Gặp lỗi dịch? Bấm Dịch lại, tập này sẽ vào hàng chờ và được dịch lại theo bản mới nhất.</small></div><button class="btn o sm" data-t="Đã đưa tập này vào hàng chờ dịch lại.">${I.re}Dịch lại</button><button class="btn y sm" data-report>${I.flag}Báo lỗi</button></div>
       <p style="color:#d7e0e1">${esc(m.d)}</p>
       <div class="acts">${ub("saved",m)}${ub("follows",m)}<a class="btn o sm" href="${D(m)}">Tất cả các tập</a>${nxt?`<a class="btn c sm" href="${WI(m,nxt[0],nxt[1])}">${I.nx}Tập tiếp theo</a>`:""}<button class="btn o sm ${autoNext?"on":""}" id="autonext" title="Tự chuyển sang tập tiếp theo khi xem hết">${autoLabel()}</button><button class="btn yo sm" data-report>${I.flag}Báo lỗi</button></div>
      </div>
@@ -193,19 +193,14 @@
 
   function playReal(url, resume, save, next, auto) {
     const pl = $("pl");
-    pl.innerHTML = '<video id="vid" controls playsinline controlslist="nofullscreen nodownload noplaybackrate" disablepictureinpicture style="width:100%;height:100%;background:#000"></video>' + modeBar();
+    pl.innerHTML = '<video id="vid" controls playsinline controlslist="nofullscreen" style="width:100%;height:100%;background:#000"></video>' + modeBar();
     syncModeButtons();
     const v = $("vid");
     let last = 0, played = false;
     ctl = {
       seek: d => { v.currentTime = Math.max(0, Math.min(v.duration || Infinity, v.currentTime + d)); },
       rate: () => v.playbackRate, setRate: x => { v.playbackRate = x; },
-      // Ẩn mục "Picture in picture" tiếng Anh của trình duyệt; bật tạm khi người dùng chọn từ menu tiếng Việt
-      pip: document.pictureInPictureEnabled ? async () => {
-        if (document.pictureInPictureElement) return document.exitPictureInPicture();
-        v.disablePictureInPicture = false;
-        try { await v.requestPictureInPicture(); } catch (e) { v.disablePictureInPicture = true; throw e; }
-      } : null,
+      pip: document.pictureInPictureEnabled ? () => document.pictureInPictureElement ? document.exitPictureInPicture() : v.requestPictureInPicture() : null,
       download: url,
     };
     v.addEventListener("loadedmetadata", () => {
@@ -213,7 +208,11 @@
       if (auto) v.play().catch(() => toast("Bấm vào video để phát"));
     }, {once: true});
     v.addEventListener("play", () => { played = true; cancelNext(); });
-    v.addEventListener("leavepictureinpicture", () => { v.disablePictureInPicture = true; });
+    // Nút ⚙ / tua hiện rõ khi video đang dừng, tự ẩn khi đang phát (rê chuột vào khung phim để hiện lại)
+    const sync = () => pl.classList.toggle("playing", !v.paused && !v.ended);
+    ["play", "pause", "ended"].forEach(ev => v.addEventListener(ev, sync));
+    // Đổi tốc độ từ menu ⋮ của trình duyệt thì menu ⚙ cũng cập nhật theo
+    v.addEventListener("ratechange", drawSettings);
     // Bấm vào hình: phát/dừng. Bỏ qua thanh điều khiển của trình duyệt (khoảng 56px dưới cùng).
     // Firefox tự phát/dừng khi bấm vào video: ghi trạng thái lúc nhấn chuột để không đảo 2 lần.
     let before = true;
