@@ -24,8 +24,17 @@
   function toggleFS() {
     const pl = $("pl"); if (!pl) return;
     const fail = () => toast("Trình duyệt không cho phép toàn màn hình ở đây.");
-    try { isFS() ? document.exitFullscreen() : (pl.requestFullscreen ? pl.requestFullscreen().catch(fail) : ($("vid")?.webkitEnterFullscreen?.() ?? fail())); } catch (_) { fail(); }
+    try { isFS() ? document.exitFullscreen() : (pl.requestFullscreen ? pl.requestFullscreen().then(lockLandscape, fail) : ($("vid")?.webkitEnterFullscreen?.() ?? fail())); } catch (_) { fail(); }
   }
+  // Điện thoại/máy tính bảng: vào toàn màn hình thì tự xoay ngang như YouTube, thoát thì trả lại hướng cũ.
+  // (Video quay dọc thì giữ nguyên. iPhone dùng toàn màn hình gốc của Safari, xoay theo cảm biến của máy.)
+  const isTouch = () => matchMedia("(pointer: coarse)").matches;
+  function lockLandscape() {
+    const v = $("vid"), o = screen.orientation;
+    if (!isTouch() || !o?.lock || (v && v.videoHeight > v.videoWidth)) return;
+    o.lock("landscape").catch(() => {});
+  }
+  document.addEventListener("fullscreenchange", () => { if (!isFS()) try { screen.orientation?.unlock?.(); } catch (_) {} });
   /* ----- Tự chuyển sang tập tiếp theo khi xem hết (đếm ngược 5 giây, có nút Huỷ, bật/tắt được) ----- */
   const AUTO_KEY = "p3_autonext";
   let autoNext = localStorage.getItem(AUTO_KEY) !== "0", nextTimer = null;
