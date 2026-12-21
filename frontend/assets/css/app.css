@@ -308,3 +308,13 @@ body.theater .pl{max-width:none;width:100vw;margin-left:calc(50% - 50vw);border-
 body.theater .pl>.art{opacity:.6}
 .pl:fullscreen{max-width:none;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;margin:0}
 .pl video{display:block}
+/* tự chuyển tập */
+.pl .nxo{position:absolute;right:16px;bottom:76px;z-index:6;width:min(320px,calc(100% - 32px));background:#0b1215ee;border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 10px 40px #000a;cursor:default}
+.pl .nxo small{color:var(--mute);font-size:12px}
+.pl .nxo b{display:block;font-size:16px;margin:2px 0 6px}
+.pl .nxo .cd{font-size:13px;color:#d7e0e1;margin-bottom:10px}
+.pl .nxo .cd span{color:var(--acc);font-weight:700}
+.pl .nxo .nb{display:flex;gap:8px}
+.pl{cursor:pointer}
+.pl .cb{cursor:default}
+.wtop .h{flex:1 1 150px}

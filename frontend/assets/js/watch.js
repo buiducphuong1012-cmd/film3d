@@ -26,6 +26,39 @@
     const fail = () => toast("Trình duyệt không cho phép toàn màn hình ở đây.");
     try { isFS() ? document.exitFullscreen() : (pl.requestFullscreen ? pl.requestFullscreen().catch(fail) : ($("vid")?.webkitEnterFullscreen?.() ?? fail())); } catch (_) { fail(); }
   }
+  /* ----- Tự chuyển sang tập tiếp theo khi xem hết (đếm ngược 5 giây, có nút Huỷ, bật/tắt được) ----- */
+  const AUTO_KEY = "p3_autonext";
+  let autoNext = localStorage.getItem(AUTO_KEY) !== "0", nextTimer = null;
+  const autoLabel = () => `${I.nx}Tự chuyển tập${autoNext ? "" : " (tắt)"}`;
+  function cancelNext() { clearInterval(nextTimer); nextTimer = null; $("nxo")?.remove(); }
+  function startNext(href, label) {
+    if (!href || !autoNext) return;
+    cancelNext();
+    let n = 5;
+    $("pl").insertAdjacentHTML("beforeend", `<div class="nxo" id="nxo"><small>Tập tiếp theo</small><b>${esc(label)}</b><div class="cd">Tự chuyển sau <span id="nxs">${n}</span> giây</div><div class="nb"><a class="btn p sm" href="${href}" data-autoplay>${I.play}Xem ngay</a><button type="button" class="btn o sm" id="nxc">Huỷ</button></div></div>`);
+    nextTimer = setInterval(() => {
+      n--; const el = $("nxs"); if (el) el.textContent = n;
+      if (n <= 0) { cancelNext(); sessionStorage.setItem("p3_autoplay", "1"); location.href = href; }
+    }, 1000);
+  }
+  document.addEventListener("click", e => {
+    if (e.target.closest("#nxc")) { cancelNext(); toast("Đã huỷ tự chuyển tập"); return; }
+    if (e.target.closest("[data-autoplay]")) sessionStorage.setItem("p3_autoplay", "1");
+    if (e.target.closest("#autonext")) {
+      autoNext = !autoNext; localStorage.setItem(AUTO_KEY, autoNext ? "1" : "0");
+      e.target.closest("#autonext").innerHTML = autoLabel(); e.target.closest("#autonext").classList.toggle("on", autoNext);
+      if (!autoNext) cancelNext();
+      toast(autoNext ? "Hết tập sẽ tự chuyển sang tập tiếp theo" : "Đã tắt tự chuyển tập");
+    }
+  });
+
+  /* ----- Bấm vào khung phim: phát / tạm dừng. Bấm đúp: toàn màn hình (giống YouTube) ----- */
+  function bindSurface(el, toggle, skip) {
+    let t;
+    el.addEventListener("click", e => { if (skip(e)) return; clearTimeout(t); t = setTimeout(toggle, 200); });
+    el.addEventListener("dblclick", e => { if (skip(e)) return; clearTimeout(t); toggleFS(); });
+  }
+
   // Nút nổi góc trên bên phải khung phim (dùng cho video thật vì thanh điều khiển là của trình duyệt)
   const modeBar = () => `<div class="vm"><button type="button" data-mode="th"></button><button type="button" data-mode="fs"></button></div>`;
   document.addEventListener("fullscreenchange", syncModeButtons);
@@ -48,7 +81,7 @@
   const WI = (m, s, i) => W(m, s, epNum(m, s, i));
 
   function view(m, s, e, prog = []) {
-    clearInterval(ptimer); leave = null;
+    clearInterval(ptimer); leave = null; cancelNext();
     const key = (s, n) => s + "-" + n, P = {};
     prog.forEach(h => { P[key(h.season, h.episode)] = h; });
     const S=nS(m);s=Math.min(Math.max(s,1),S);const E=nE(m,s);e=Math.min(Math.max(e,1),E);
@@ -58,7 +91,7 @@
     const t=x=>{const h=Math.floor(x/3600),mi=Math.floor(x%3600/60),se=Math.floor(x%60);return (h?h+":"+pad(mi):mi)+":"+pad(se)};
     document.title = `${m.t} - ${epName(m,s,epNum(m,s,e))} · Phim3D`;
     setMain(`<div class="wtop"><div class="h"><b>${esc(m.t)}</b><small>${epName(m,s,epNum(m,s,e))}</small></div>
-     <button class="btn y sm" id="orig">${I.wave}Nghe âm thanh gốc</button><button class="btn yo sm" data-t="Đã gửi báo lỗi tập này.">${I.flag}Báo lỗi</button><button class="btn o sm" data-t="Đã đưa tập này vào hàng chờ dịch lại.">${I.re}Dịch lại</button><a class="btn o sm" href="${D(m)}">${I.x}Đóng</a></div>
+     <button class="btn o sm ${autoNext?"on":""}" id="autonext" title="Tự chuyển sang tập tiếp theo khi xem hết">${autoLabel()}</button><button class="btn y sm" id="orig">${I.wave}Nghe âm thanh gốc</button><button class="btn yo sm" data-t="Đã gửi báo lỗi tập này.">${I.flag}Báo lỗi</button><button class="btn o sm" data-t="Đã đưa tập này vào hàng chờ dịch lại.">${I.re}Dịch lại</button><a class="btn o sm" href="${D(m)}">${I.x}Đóng</a></div>
     <div class="wrap"><div class="pl" id="pl"><div class="art">${art(m,1600,900,false)}</div><div class="ov"><b>${esc(m.t)}</b>${epName(m,s,epNum(m,s,e))}</div>
      <button class="big" id="big" aria-label="Phát">${I.play.replace(/18/g,"30")}</button>
      <div class="cb"><div class="tr" id="tr"><div><i id="pg"></i></div></div><div class="row2">
@@ -88,23 +121,28 @@
     const EN = epNum(m, s, e), sv = P[key(s, EN)];
     const resume = sv && sv.position > 5 && (!sv.duration || sv.position < sv.duration - 15) ? sv.position : 0;
     const save = (pos, d, ka) => saveProgress(m.id, s, EN, pos, d, ka);
+    const next = nxt ? {href: WI(m, nxt[0], nxt[1]), label: epName(m, nxt[0], epNum(m, nxt[0], nxt[1]))} : null;
+    // Đến từ tự chuyển tập / "Xem ngay": tự phát luôn
+    const auto = sessionStorage.getItem("p3_autoplay") === "1"; sessionStorage.removeItem("p3_autoplay");
     const url = m.S?.[s-1]?.eps[e-1]?.video_url;
-    if (url) return playReal(url, resume, save);
+    if (url) return playReal(url, resume, save, next, auto);
     // Chưa có video thật: trình phát giả lập để xem bố cục
     let cur=Math.min(resume,total),on=false,played=false;const pl=$("pl"),pg=$("pg"),tm=$("tm"),pp=$("pp");
     const draw=()=>{pg.style.width=cur/total*100+"%";tm.textContent=t(cur)};
     const tog=()=>{on=!on;played=true;pl.classList.toggle("playing",on);pp.innerHTML=on?I.pause:I.play;clearInterval(ptimer);
-      if(on)ptimer=setInterval(()=>{cur=Math.min(total,cur+1);draw();if(cur%10===0)save(cur,total);if(cur>=total)tog()},1000);else save(cur,total)};
+      if(on){cancelNext();ptimer=setInterval(()=>{cur=Math.min(total,cur+1);draw();if(cur%10===0)save(cur,total);if(cur>=total){tog();if(next)startNext(next.href,next.label)}},1000)}else save(cur,total)};
     leave=()=>{if(played)save(cur,total,true)};
     if(cur){draw();toast("Xem tiếp từ "+tfmt(cur))}
     $("big").onclick=tog;pp.onclick=tog;
+    bindSurface(pl,tog,e=>!!e.target.closest(".cb,.vm,.big,.nxo,a,button"));
+    if(auto)tog();
     pl.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>{cur=Math.max(0,Math.min(total,cur+ +b.dataset.sk));draw()});
     $("tr").onclick=ev=>{const r=ev.currentTarget.getBoundingClientRect();cur=Math.round((ev.clientX-r.left)/r.width*total);draw()};
     $("vol").onclick=ev=>{const b=ev.currentTarget;b.style.opacity=b.style.opacity==="0.4"?"1":"0.4";toast(b.style.opacity==="1"?"Đã bật tiếng":"Đã tắt tiếng")};
     $("orig").onclick=ev=>{const b=ev.currentTarget,o=b.classList.toggle("yo");b.classList.toggle("y",!o);b.innerHTML=I.wave+(o?"Nghe lồng tiếng":"Nghe âm thanh gốc");toast(o?"Đang phát âm thanh gốc":"Đang phát bản lồng tiếng")};
   }
 
-  function playReal(url, resume, save) {
+  function playReal(url, resume, save, next, auto) {
     const pl = $("pl");
     pl.innerHTML = '<video id="vid" controls playsinline controlslist="nofullscreen" style="width:100%;height:100%;background:#000"></video>' + modeBar();
     syncModeButtons();
@@ -112,12 +150,19 @@
     let last = 0, played = false;
     v.addEventListener("loadedmetadata", () => {
       if (resume && (!v.duration || resume < v.duration - 5)) { v.currentTime = resume; toast("Xem tiếp từ " + tfmt(resume)); }
+      if (auto) v.play().catch(() => toast("Bấm vào video để phát"));
     }, {once: true});
-    v.addEventListener("play", () => { played = true; });
+    v.addEventListener("play", () => { played = true; cancelNext(); });
+    // Bấm vào hình: phát/dừng. Bỏ qua thanh điều khiển của trình duyệt (khoảng 56px dưới cùng).
+    // Firefox tự phát/dừng khi bấm vào video: ghi trạng thái lúc nhấn chuột để không đảo 2 lần.
+    let before = true;
+    v.addEventListener("pointerdown", () => { before = v.paused; });
+    bindSurface(pl, () => { if (v.paused !== before) return; v.paused ? v.play().catch(() => {}) : v.pause(); },
+      e => !!e.target.closest(".vm,.nxo") || e.clientY > v.getBoundingClientRect().bottom - 56);
     // Lưu mỗi 10 giây khi đang phát, khi dừng và khi xem hết
     v.addEventListener("timeupdate", () => { if (played && Math.abs(v.currentTime - last) >= 10) { last = v.currentTime; save(v.currentTime, v.duration); } });
     v.addEventListener("pause", () => { if (played && !v.ended) save(v.currentTime, v.duration); });
-    v.addEventListener("ended", () => save(v.duration, v.duration));
+    v.addEventListener("ended", () => { save(v.duration, v.duration); if (next) startNext(next.href, next.label); });
     leave = () => { if (played) save(v.currentTime, v.duration, true); };
     if (/\.m3u8(\?|$)/.test(url) && !v.canPlayType("application/vnd.apple.mpegurl")) {
       const go = () => { const h = new Hls(); h.loadSource(url); h.attachMedia(v); };

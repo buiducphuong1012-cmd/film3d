@@ -8,7 +8,7 @@ sửa cấu trúc dữ liệu ở một bên thì cập nhật file này ở c�
 |---|---|---|
 | `movies` | crawler (tạo phim, thêm tập); web (chỉ `views`, `likes`); `seed.py` của web (phim mẫu) | web, crawler |
 | `counters` | crawler, `seed.py` của web | (cấp số `id` cho phim) |
-| `jobs` | crawler | crawler |
+| `jobs`, `crawler_state` | crawler | crawler |
 | `users` | web | web; crawler đọc `follows` để gửi thông báo |
 | `notifications` | crawler (tập mới); web (đánh dấu đã đọc) | web |
 | `history` | web | web |
@@ -42,8 +42,11 @@ Quy tắc:
 `{_id: "movies", seq: int}`: tăng 1 (`$inc`) mỗi khi tạo phim để lấy `id` mới.
 
 ## jobs (chỉ crawler)
-`{movie_id, season, episode, url, sub, status: queued|downloading|uploading|done|failed|cancelled, progress,
-phase, error, video_url, created_at, started_at, updated_at}`
+`{movie_id, season, episode, url, sub, status: queued|downloading|uploading|paused|done|failed|cancelled, progress,
+phase, error, video_url, pause_requested, created_at, started_at, updated_at}`
+
+## crawler_state (chỉ crawler)
+`{_id: "queue", paused: bool}`: tạm dừng cả hàng chờ (worker không nhận job mới).
 
 ## users (web)
 `{email (unique), name, password_hash (scrypt), saved: [movie_id], liked: [movie_id], follows: [movie_id], created_at}`
