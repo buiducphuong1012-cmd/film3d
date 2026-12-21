@@ -1,0 +1,27 @@
+# Render Blueprint cho web phim Phim3D.
+# Dùng: Render Dashboard -> New -> Blueprint -> chọn repo này. Render đọc file này và tạo service.
+# Lúc tạo, Render sẽ hỏi giá trị các biến có "sync: false" (MONGODB_URI). AUTH_SECRET được tạo ngẫu nhiên.
+# MongoDB phải là Atlas (Network Access cho phép IP outbound của Render hoặc 0.0.0.0/0).
+services:
+  - type: web
+    name: phim3d-web
+    runtime: docker
+    region: singapore          # gần Việt Nam; không đổi được sau khi tạo
+    plan: free                 # free: ngủ sau 15 phút không có truy cập. Chạy liên tục: đổi thành 0.5c-512mb ($7/tháng)
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit  # push lên nhánh chính là tự deploy
+    envVars:
+      - key: MONGODB_URI       # chuỗi kết nối Atlas, nhập trên Dashboard (không ghi vào git)
+        sync: false
+      - key: MONGODB_DB        # phải trùng với crawler
+        value: film3d
+      - key: AUTH_SECRET       # khoá ký phiên đăng nhập, Render tự tạo 1 lần và giữ cố định
+        generateValue: true
+      - key: SESSION_DAYS
+        value: "30"
+      - key: COOKIE_SECURE     # Render chạy HTTPS
+        value: "true"
+      - key: CORS_ORIGINS
+        value: "*"

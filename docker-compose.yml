@@ -1,0 +1,38 @@
+# Web phim Phim3D.
+#   docker compose up -d --build                       chạy web (MongoDB ở Atlas hoặc server khác)
+#   docker compose --profile local-db up -d --build    chạy web + MongoDB trên máy này (để thử)
+#   docker compose run --rm web python seed.py         nạp phim mẫu
+# MongoDB local mở cổng 27017 để crawler (repo phim3d-crawler) dùng chung qua host.docker.internal.
+services:
+  web:
+    build: .
+    image: phim3d-web
+    env_file: .env
+    environment:
+      PORT: "3000"
+    ports:
+      - "3000:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  mongo:
+    profiles: ["local-db"]
+    image: mongo:8
+    container_name: phim3d-mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: phim3d
+      MONGO_INITDB_ROOT_PASSWORD: phim3d_local
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  mongo_data:

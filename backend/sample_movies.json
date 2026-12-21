@@ -1,0 +1,1774 @@
+[
+ {
+  "id": 1,
+  "slug": "thanh-pho-khong-ngu",
+  "title": "Thành Phố Không Ngủ",
+  "origin_title": "Sleepless City",
+  "type": "bo",
+  "year": 2026,
+  "genres": [
+   "Hành động",
+   "Tội phạm"
+  ],
+  "quality": "HD",
+  "rating": 8.7,
+  "description": "Thành Phố Không Ngủ là phim mẫu thuộc thể loại hành động, tội phạm. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "ongoing",
+  "views": 1337,
+  "likes": 95117,
+  "schedule_days": [
+   1
+  ],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2026-04-09",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "Tập 1",
+      "duration_min": 55,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 2,
+      "name": "Tập 2",
+      "duration_min": 40,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 3,
+      "name": "Tập 3",
+      "duration_min": 45,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 4,
+      "name": "Tập 4",
+      "duration_min": 50,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 5,
+      "name": "Tập 5",
+      "duration_min": 55,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 6,
+      "name": "Tập 6",
+      "duration_min": 40,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     }
+    ]
+   },
+   {
+    "number": 2,
+    "release_date": "2026-06-14",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "Tập 1",
+      "duration_min": 58,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 2,
+      "name": "Tập 2",
+      "duration_min": 43,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 3,
+      "name": "Tập 3",
+      "duration_min": 48,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 4,
+      "name": "Tập 4",
+      "duration_min": 53,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 5,
+      "name": "Tập 5",
+      "duration_min": 58,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 6,
+      "name": "Tập 6",
+      "duration_min": 43,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 7,
+      "name": "Tập 7",
+      "duration_min": 48,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     }
+    ]
+   }
+  ],
+  "next_season": {
+   "number": 3,
+   "stage": "Đang lồng tiếng",
+   "progress": 61
+  },
+  "style": {
+   "hue": 350,
+   "art": "city"
+  }
+ },
+ {
+  "id": 2,
+  "slug": "mua-ha-o-da-lat",
+  "title": "Mùa Hạ Ở Đà Lạt",
+  "origin_title": "Summer in Da Lat",
+  "type": "bo",
+  "year": 2026,
+  "genres": [
+   "Tình cảm",
+   "Học đường"
+  ],
+  "quality": "HD",
+  "rating": 8.2,
+  "description": "Mùa Hạ Ở Đà Lạt là phim mẫu thuộc thể loại tình cảm, học đường. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "ongoing",
+  "views": 2274,
+  "likes": 178234,
+  "schedule_days": [
+   2
+  ],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2026-05-12",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "Tập 1",
+      "duration_min": 42,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 2,
+      "name": "Tập 2",
+      "duration_min": 47,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 3,
+      "name": "Tập 3",
+      "duration_min": 52,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 4,
+      "name": "Tập 4",
+      "duration_min": 57,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 5,
+      "name": "Tập 5",
+      "duration_min": 42,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 6,
+      "name": "Tập 6",
+      "duration_min": 47,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 7,
+      "name": "Tập 7",
+      "duration_min": 52,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     }
+    ]
+   },
+   {
+    "number": 2,
+    "release_date": "2026-07-17",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "Tập 1",
+      "duration_min": 45,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 2,
+      "name": "Tập 2",
+      "duration_min": 50,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 3,
+      "name": "Tập 3",
+      "duration_min": 55,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 4,
+      "name": "Tập 4",
+      "duration_min": 40,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 5,
+      "name": "Tập 5",
+      "duration_min": 45,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 6,
+      "name": "Tập 6",
+      "duration_min": 50,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 7,
+      "name": "Tập 7",
+      "duration_min": 55,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 8,
+      "name": "Tập 8",
+      "duration_min": 40,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     }
+    ]
+   },
+   {
+    "number": 3,
+    "release_date": "2026-09-22",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "Tập 1",
+      "duration_min": 48,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 2,
+      "name": "Tập 2",
+      "duration_min": 53,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 3,
+      "name": "Tập 3",
+      "duration_min": 58,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 4,
+      "name": "Tập 4",
+      "duration_min": 43,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     }
+    ]
+   }
+  ],
+  "next_season": {
+   "number": 4,
+   "stage": "Đang lồng tiếng",
+   "progress": 62
+  },
+  "style": {
+   "hue": 320,
+   "art": "hill"
+  }
+ },
+ {
+  "id": 3,
+  "slug": "ve-binh-ngan-ha-xanh",
+  "title": "Vệ Binh Ngân Hà Xanh",
+  "origin_title": "Blue Galaxy Guard",
+  "type": "3d",
+  "year": 2026,
+  "genres": [
+   "Viễn tưởng",
+   "Phiêu lưu"
+  ],
+  "quality": "3D",
+  "rating": 9.1,
+  "description": "Vệ Binh Ngân Hà Xanh là phim mẫu thuộc thể loại viễn tưởng, phiêu lưu. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "completed",
+  "views": 3211,
+  "likes": 261351,
+  "schedule_days": [],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2026-06-15",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "FULL",
+      "duration_min": 118,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     }
+    ]
+   }
+  ],
+  "next_season": null,
+  "style": {
+   "hue": 220,
+   "art": "planet"
+  }
+ },
+ {
+  "id": 4,
+  "slug": "dao-rong-lua",
+  "title": "Đảo Rồng Lửa",
+  "origin_title": "Fire Dragon Isle",
+  "type": "hh",
+  "year": 2026,
+  "genres": [
+   "Hoạt hình",
+   "Gia đình"
+  ],
+  "quality": "4K",
+  "rating": 8.9,
+  "description": "Đảo Rồng Lửa là phim mẫu thuộc thể loại hoạt hình, gia đình. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "completed",
+  "views": 4148,
+  "likes": 344468,
+  "schedule_days": [],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2026-07-18",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "FULL",
+      "duration_min": 118,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     }
+    ]
+   }
+  ],
+  "next_season": null,
+  "style": {
+   "hue": 20,
+   "art": "sun"
+  }
+ },
+ {
+  "id": 5,
+  "slug": "tieng-vong-duoi-day-bien",
+  "title": "Tiếng Vọng Dưới Đáy Biển",
+  "origin_title": "Echo of the Deep",
+  "type": "3d",
+  "year": 2025,
+  "genres": [
+   "Phiêu lưu",
+   "Khoa học"
+  ],
+  "quality": "3D",
+  "rating": 8.5,
+  "description": "Tiếng Vọng Dưới Đáy Biển là phim mẫu thuộc thể loại phiêu lưu, khoa học. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "completed",
+  "views": 5085,
+  "likes": 427585,
+  "schedule_days": [],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2025-08-21",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "FULL",
+      "duration_min": 118,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     }
+    ]
+   }
+  ],
+  "next_season": null,
+  "style": {
+   "hue": 195,
+   "art": "wave"
+  }
+ },
+ {
+  "id": 6,
+  "slug": "ke-san-bong-dem",
+  "title": "Kẻ Săn Bóng Đêm",
+  "origin_title": "Night Hunter",
+  "type": "le",
+  "year": 2026,
+  "genres": [
+   "Hành động",
+   "Kinh dị"
+  ],
+  "quality": "4K",
+  "rating": 7.9,
+  "description": "Kẻ Săn Bóng Đêm là phim mẫu thuộc thể loại hành động, kinh dị. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "completed",
+  "views": 1022,
+  "likes": 510702,
+  "schedule_days": [],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2026-09-24",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "FULL",
+      "duration_min": 118,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     }
+    ]
+   }
+  ],
+  "next_season": null,
+  "style": {
+   "hue": 0,
+   "art": "moon"
+  }
+ },
+ {
+  "id": 7,
+  "slug": "gia-dinh-nam-banh",
+  "title": "Gia Đình Năm Bánh",
+  "origin_title": "The Five Buns",
+  "type": "bo",
+  "year": 2025,
+  "genres": [
+   "Hài",
+   "Gia đình"
+  ],
+  "quality": "HD",
+  "rating": 8,
+  "description": "Gia Đình Năm Bánh là phim mẫu thuộc thể loại hài, gia đình. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "ongoing",
+  "views": 1959,
+  "likes": 593819,
+  "schedule_days": [
+   0
+  ],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2025-10-27",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "Tập 1",
+      "duration_min": 57,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 2,
+      "name": "Tập 2",
+      "duration_min": 42,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 3,
+      "name": "Tập 3",
+      "duration_min": 47,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 4,
+      "name": "Tập 4",
+      "duration_min": 52,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 5,
+      "name": "Tập 5",
+      "duration_min": 57,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 6,
+      "name": "Tập 6",
+      "duration_min": 42,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 7,
+      "name": "Tập 7",
+      "duration_min": 47,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     }
+    ]
+   },
+   {
+    "number": 2,
+    "release_date": "2025-01-05",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "Tập 1",
+      "duration_min": 40,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 2,
+      "name": "Tập 2",
+      "duration_min": 45,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 3,
+      "name": "Tập 3",
+      "duration_min": 50,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 4,
+      "name": "Tập 4",
+      "duration_min": 55,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 5,
+      "name": "Tập 5",
+      "duration_min": 40,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 6,
+      "name": "Tập 6",
+      "duration_min": 45,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 7,
+      "name": "Tập 7",
+      "duration_min": 50,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 8,
+      "name": "Tập 8",
+      "duration_min": 55,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     }
+    ]
+   }
+  ],
+  "next_season": {
+   "number": 3,
+   "stage": "Đang lồng tiếng",
+   "progress": 67
+  },
+  "style": {
+   "hue": 40,
+   "art": "hill"
+  }
+ },
+ {
+  "id": 8,
+  "slug": "bien-nien-su-gio",
+  "title": "Biên Niên Sử Gió",
+  "origin_title": "Chronicle of Wind",
+  "type": "bo",
+  "year": 2026,
+  "genres": [
+   "Cổ trang",
+   "Võ hiệp"
+  ],
+  "quality": "HD",
+  "rating": 8.8,
+  "description": "Biên Niên Sử Gió là phim mẫu thuộc thể loại cổ trang, võ hiệp. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "ongoing",
+  "views": 2896,
+  "likes": 676936,
+  "schedule_days": [
+   1
+  ],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2026-11-03",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "Tập 1",
+      "duration_min": 44,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 2,
+      "name": "Tập 2",
+      "duration_min": 49,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 3,
+      "name": "Tập 3",
+      "duration_min": 54,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 4,
+      "name": "Tập 4",
+      "duration_min": 59,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 5,
+      "name": "Tập 5",
+      "duration_min": 44,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 6,
+      "name": "Tập 6",
+      "duration_min": 49,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 7,
+      "name": "Tập 7",
+      "duration_min": 54,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 8,
+      "name": "Tập 8",
+      "duration_min": 59,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     }
+    ]
+   },
+   {
+    "number": 2,
+    "release_date": "2026-02-08",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "Tập 1",
+      "duration_min": 47,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 2,
+      "name": "Tập 2",
+      "duration_min": 52,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 3,
+      "name": "Tập 3",
+      "duration_min": 57,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 4,
+      "name": "Tập 4",
+      "duration_min": 42,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     }
+    ]
+   },
+   {
+    "number": 3,
+    "release_date": "2026-04-13",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "Tập 1",
+      "duration_min": 50,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 2,
+      "name": "Tập 2",
+      "duration_min": 55,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 3,
+      "name": "Tập 3",
+      "duration_min": 40,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 4,
+      "name": "Tập 4",
+      "duration_min": 45,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     },
+     {
+      "number": 5,
+      "name": "Tập 5",
+      "duration_min": 50,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     }
+    ]
+   }
+  ],
+  "next_season": {
+   "number": 4,
+   "stage": "Đang lồng tiếng",
+   "progress": 68
+  },
+  "style": {
+   "hue": 160,
+   "art": "hill"
+  }
+ },
+ {
+  "id": 9,
+  "slug": "chuyen-tau-cuoi",
+  "title": "Chuyến Tàu Cuối",
+  "origin_title": "The Last Train",
+  "type": "le",
+  "year": 2025,
+  "genres": [
+   "Hồi hộp",
+   "Bí ẩn"
+  ],
+  "quality": "HD",
+  "rating": 8.1,
+  "description": "Chuyến Tàu Cuối là phim mẫu thuộc thể loại hồi hộp, bí ẩn. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "completed",
+  "views": 3833,
+  "likes": 760053,
+  "schedule_days": [],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2025-01-06",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "FULL",
+      "duration_min": 118,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     }
+    ]
+   }
+  ],
+  "next_season": null,
+  "style": {
+   "hue": 270,
+   "art": "city"
+  }
+ },
+ {
+  "id": 10,
+  "slug": "meo-phi-hanh-gia",
+  "title": "Mèo Phi Hành Gia",
+  "origin_title": "Astro Cat",
+  "type": "hh",
+  "year": 2025,
+  "genres": [
+   "Hoạt hình",
+   "Hài"
+  ],
+  "quality": "3D",
+  "rating": 8.6,
+  "description": "Mèo Phi Hành Gia là phim mẫu thuộc thể loại hoạt hình, hài. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "completed",
+  "views": 4770,
+  "likes": 843170,
+  "schedule_days": [],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2025-02-09",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "FULL",
+      "duration_min": 118,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     }
+    ]
+   }
+  ],
+  "next_season": null,
+  "style": {
+   "hue": 280,
+   "art": "planet"
+  }
+ },
+ {
+  "id": 11,
+  "slug": "rung-thep",
+  "title": "Rừng Thép",
+  "origin_title": "Iron Forest",
+  "type": "3d",
+  "year": 2026,
+  "genres": [
+   "Hành động",
+   "Viễn tưởng"
+  ],
+  "quality": "3D",
+  "rating": 8.3,
+  "description": "Rừng Thép là phim mẫu thuộc thể loại hành động, viễn tưởng. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "completed",
+  "views": 707,
+  "likes": 926287,
+  "schedule_days": [],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2026-03-12",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "FULL",
+      "duration_min": 118,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     }
+    ]
+   }
+  ],
+  "next_season": null,
+  "style": {
+   "hue": 130,
+   "art": "hill"
+  }
+ },
+ {
+  "id": 12,
+  "slug": "loi-hua-thang-muoi",
+  "title": "Lời Hứa Tháng Mười",
+  "origin_title": "October Promise",
+  "type": "le",
+  "year": 2026,
+  "genres": [
+   "Tình cảm",
+   "Chính kịch"
+  ],
+  "quality": "HD",
+  "rating": 7.7,
+  "description": "Lời Hứa Tháng Mười là phim mẫu thuộc thể loại tình cảm, chính kịch. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "completed",
+  "views": 1644,
+  "likes": 1009404,
+  "schedule_days": [],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2026-04-15",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "FULL",
+      "duration_min": 118,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     }
+    ]
+   }
+  ],
+  "next_season": null,
+  "style": {
+   "hue": 10,
+   "art": "sun"
+  }
+ },
+ {
+  "id": 13,
+  "slug": "hoc-vien-phep-thuat",
+  "title": "Học Viện Phép Thuật",
+  "origin_title": "Spell Academy",
+  "type": "bo",
+  "year": 2026,
+  "genres": [
+   "Giả tưởng",
+   "Học đường"
+  ],
+  "quality": "HD",
+  "rating": 8.4,
+  "description": "Học Viện Phép Thuật là phim mẫu thuộc thể loại giả tưởng, học đường. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "ongoing",
+  "views": 2581,
+  "likes": 1092521,
+  "schedule_days": [
+   6
+  ],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2026-05-18",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "Tập 1",
+      "duration_min": 59,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 2,
+      "name": "Tập 2",
+      "duration_min": 44,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 3,
+      "name": "Tập 3",
+      "duration_min": 49,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 4,
+      "name": "Tập 4",
+      "duration_min": 54,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 5,
+      "name": "Tập 5",
+      "duration_min": 59,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 6,
+      "name": "Tập 6",
+      "duration_min": 44,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 7,
+      "name": "Tập 7",
+      "duration_min": 49,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 8,
+      "name": "Tập 8",
+      "duration_min": 54,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     }
+    ]
+   },
+   {
+    "number": 2,
+    "release_date": "2026-07-23",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "Tập 1",
+      "duration_min": 42,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 2,
+      "name": "Tập 2",
+      "duration_min": 47,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 3,
+      "name": "Tập 3",
+      "duration_min": 52,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 4,
+      "name": "Tập 4",
+      "duration_min": 57,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     }
+    ]
+   }
+  ],
+  "next_season": {
+   "number": 3,
+   "stage": "Đang lồng tiếng",
+   "progress": 73
+  },
+  "style": {
+   "hue": 260,
+   "art": "moon"
+  }
+ },
+ {
+  "id": 14,
+  "slug": "doi-cuu-ho-ti-hon",
+  "title": "Đội Cứu Hộ Tí Hon",
+  "origin_title": "Tiny Rescue Team",
+  "type": "hh",
+  "year": 2026,
+  "genres": [
+   "Hoạt hình",
+   "Phiêu lưu"
+  ],
+  "quality": "4K",
+  "rating": 8.2,
+  "description": "Đội Cứu Hộ Tí Hon là phim mẫu thuộc thể loại hoạt hình, phiêu lưu. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "completed",
+  "views": 3518,
+  "likes": 1175638,
+  "schedule_days": [],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2026-06-21",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "FULL",
+      "duration_min": 118,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     }
+    ]
+   }
+  ],
+  "next_season": null,
+  "style": {
+   "hue": 180,
+   "art": "wave"
+  }
+ },
+ {
+  "id": 15,
+  "slug": "sa-mac-do",
+  "title": "Sa Mạc Đỏ",
+  "origin_title": "Red Desert",
+  "type": "le",
+  "year": 2025,
+  "genres": [
+   "Phiêu lưu",
+   "Hành động"
+  ],
+  "quality": "4K",
+  "rating": 8,
+  "description": "Sa Mạc Đỏ là phim mẫu thuộc thể loại phiêu lưu, hành động. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "completed",
+  "views": 4455,
+  "likes": 1258755,
+  "schedule_days": [],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2025-07-24",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "FULL",
+      "duration_min": 118,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     }
+    ]
+   }
+  ],
+  "next_season": null,
+  "style": {
+   "hue": 15,
+   "art": "sun"
+  }
+ },
+ {
+  "id": 16,
+  "slug": "cong-thoi-gian",
+  "title": "Cổng Thời Gian",
+  "origin_title": "Time Gate",
+  "type": "3d",
+  "year": 2025,
+  "genres": [
+   "Viễn tưởng",
+   "Hồi hộp"
+  ],
+  "quality": "3D",
+  "rating": 8.7,
+  "description": "Cổng Thời Gian là phim mẫu thuộc thể loại viễn tưởng, hồi hộp. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "completed",
+  "views": 5392,
+  "likes": 1341872,
+  "schedule_days": [],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2025-08-27",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "FULL",
+      "duration_min": 118,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     }
+    ]
+   }
+  ],
+  "next_season": null,
+  "style": {
+   "hue": 190,
+   "art": "planet"
+  }
+ },
+ {
+  "id": 17,
+  "slug": "hem-nho-sai-gon",
+  "title": "Hẻm Nhỏ Sài Gòn",
+  "origin_title": "Saigon Alley",
+  "type": "bo",
+  "year": 2025,
+  "genres": [
+   "Đời thường",
+   "Hài"
+  ],
+  "quality": "HD",
+  "rating": 8.3,
+  "description": "Hẻm Nhỏ Sài Gòn là phim mẫu thuộc thể loại đời thường, hài. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "ongoing",
+  "views": 1329,
+  "likes": 1424989,
+  "schedule_days": [
+   3
+  ],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2025-09-03",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "Tập 1",
+      "duration_min": 47,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 2,
+      "name": "Tập 2",
+      "duration_min": 52,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 3,
+      "name": "Tập 3",
+      "duration_min": 57,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 4,
+      "name": "Tập 4",
+      "duration_min": 42,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 5,
+      "name": "Tập 5",
+      "duration_min": 47,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 6,
+      "name": "Tập 6",
+      "duration_min": 52,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 7,
+      "name": "Tập 7",
+      "duration_min": 57,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     }
+    ]
+   },
+   {
+    "number": 2,
+    "release_date": "2025-11-08",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "Tập 1",
+      "duration_min": 50,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 2,
+      "name": "Tập 2",
+      "duration_min": 55,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 3,
+      "name": "Tập 3",
+      "duration_min": 40,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 4,
+      "name": "Tập 4",
+      "duration_min": 45,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 5,
+      "name": "Tập 5",
+      "duration_min": 50,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 6,
+      "name": "Tập 6",
+      "duration_min": 55,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 7,
+      "name": "Tập 7",
+      "duration_min": 40,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 8,
+      "name": "Tập 8",
+      "duration_min": 45,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     }
+    ]
+   },
+   {
+    "number": 3,
+    "release_date": "2025-02-13",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "Tập 1",
+      "duration_min": 53,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 2,
+      "name": "Tập 2",
+      "duration_min": 58,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 3,
+      "name": "Tập 3",
+      "duration_min": 43,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 4,
+      "name": "Tập 4",
+      "duration_min": 48,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     }
+    ]
+   }
+  ],
+  "next_season": {
+   "number": 4,
+   "stage": "Đang lồng tiếng",
+   "progress": 77
+  },
+  "style": {
+   "hue": 30,
+   "art": "city"
+  }
+ },
+ {
+  "id": 18,
+  "slug": "vua-bep-duong-pho",
+  "title": "Vua Bếp Đường Phố",
+  "origin_title": "Street Chef King",
+  "type": "le",
+  "year": 2026,
+  "genres": [
+   "Hài",
+   "Ẩm thực"
+  ],
+  "quality": "HD",
+  "rating": 7.8,
+  "description": "Vua Bếp Đường Phố là phim mẫu thuộc thể loại hài, ẩm thực. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "completed",
+  "views": 2266,
+  "likes": 1508106,
+  "schedule_days": [],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2026-10-06",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "FULL",
+      "duration_min": 118,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     }
+    ]
+   }
+  ],
+  "next_season": null,
+  "style": {
+   "hue": 45,
+   "art": "sun"
+  }
+ },
+ {
+  "id": 19,
+  "slug": "chu-voi-biet-bay",
+  "title": "Chú Voi Biết Bay",
+  "origin_title": "Flying Elephant",
+  "type": "hh",
+  "year": 2025,
+  "genres": [
+   "Hoạt hình",
+   "Gia đình"
+  ],
+  "quality": "HD",
+  "rating": 8.4,
+  "description": "Chú Voi Biết Bay là phim mẫu thuộc thể loại hoạt hình, gia đình. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "completed",
+  "views": 3203,
+  "likes": 1591223,
+  "schedule_days": [],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2025-11-09",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "FULL",
+      "duration_min": 118,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     }
+    ]
+   }
+  ],
+  "next_season": null,
+  "style": {
+   "hue": 300,
+   "art": "moon"
+  }
+ },
+ {
+  "id": 20,
+  "slug": "bao-cat-sao-hoa",
+  "title": "Bão Cát Sao Hoả",
+  "origin_title": "Mars Sandstorm",
+  "type": "3d",
+  "year": 2026,
+  "genres": [
+   "Viễn tưởng",
+   "Hành động"
+  ],
+  "quality": "3D",
+  "rating": 8,
+  "description": "Bão Cát Sao Hoả là phim mẫu thuộc thể loại viễn tưởng, hành động. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "completed",
+  "views": 4140,
+  "likes": 1674340,
+  "schedule_days": [],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2026-01-12",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "FULL",
+      "duration_min": 118,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     }
+    ]
+   }
+  ],
+  "next_season": null,
+  "style": {
+   "hue": 8,
+   "art": "planet"
+  }
+ },
+ {
+  "id": 21,
+  "slug": "tham-tu-mua",
+  "title": "Thám Tử Mưa",
+  "origin_title": "Rain Detective",
+  "type": "bo",
+  "year": 2026,
+  "genres": [
+   "Trinh thám",
+   "Tội phạm"
+  ],
+  "quality": "HD",
+  "rating": 8.9,
+  "description": "Thám Tử Mưa là phim mẫu thuộc thể loại trinh thám, tội phạm. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "ongoing",
+  "views": 5077,
+  "likes": 1757457,
+  "schedule_days": [
+   0
+  ],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2026-02-15",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "Tập 1",
+      "duration_min": 55,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 2,
+      "name": "Tập 2",
+      "duration_min": 40,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 3,
+      "name": "Tập 3",
+      "duration_min": 45,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 4,
+      "name": "Tập 4",
+      "duration_min": 50,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 5,
+      "name": "Tập 5",
+      "duration_min": 55,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     },
+     {
+      "number": 6,
+      "name": "Tập 6",
+      "duration_min": 40,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "vietsub"
+     }
+    ]
+   }
+  ],
+  "next_season": {
+   "number": 2,
+   "stage": "Đang lồng tiếng",
+   "progress": 81
+  },
+  "style": {
+   "hue": 210,
+   "art": "city"
+  }
+ },
+ {
+  "id": 22,
+  "slug": "ben-song-cu",
+  "title": "Bến Sông Cũ",
+  "origin_title": "Old River Pier",
+  "type": "le",
+  "year": 2025,
+  "genres": [
+   "Chính kịch",
+   "Gia đình"
+  ],
+  "quality": "HD",
+  "rating": 8.5,
+  "description": "Bến Sông Cũ là phim mẫu thuộc thể loại chính kịch, gia đình. Đoạn giới thiệu này chỉ để minh hoạ.",
+  "poster_url": "",
+  "banner_url": "",
+  "status": "completed",
+  "views": 1014,
+  "likes": 1840574,
+  "schedule_days": [],
+  "seasons": [
+   {
+    "number": 1,
+    "release_date": "2025-03-18",
+    "episodes": [
+     {
+      "number": 1,
+      "name": "FULL",
+      "duration_min": 118,
+      "video_url": "",
+      "source": "NGUỒN RIÊNG",
+      "sub": "thuyetminh"
+     }
+    ]
+   }
+  ],
+  "next_season": null,
+  "style": {
+   "hue": 170,
+   "art": "wave"
+  }
+ }
+]

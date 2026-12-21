@@ -1,0 +1,140 @@
+/* Trang xem phim: /xem/<slug>/phan-<n>/tap-<n> */
+(() => {
+  const mm = decodeURIComponent(location.pathname).match(/^\/xem\/([^/]+)(?:\/phan-(\d+)\/tap-(\d+))?\/?$/) || [];
+  const slug = mm[1] || "", wantS = +mm[2] || 1, wantE = +mm[3] || 1;
+  let ptimer, leave = null;
+  /* ----- Chế độ rạp (khung phim rộng hết trang) và toàn màn hình, giống YouTube. Phím tắt: T, F ----- */
+  const IC = {
+    th: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="1.5" y="5" width="17" height="10" rx="1.5"/></svg>',
+    thOff: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4.5" width="12" height="11" rx="1.5"/></svg>',
+    fsOff: '<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2v4H2M10 2v4h4M14 10h-4v4M2 10h4v4"/></svg>'
+  };
+  const THEATER_KEY = "p3_theater";
+  let theater = localStorage.getItem(THEATER_KEY) === "1";
+  const isFS = () => !!document.fullscreenElement;
+  function syncModeButtons() {
+    document.body.classList.toggle("theater", theater);
+    document.querySelectorAll("[data-mode=th]").forEach(b => { b.innerHTML = theater ? IC.thOff : IC.th; b.title = (theater ? "Thoát chế độ rạp" : "Chế độ rạp") + " (t)"; b.setAttribute("aria-label", b.title); });
+    document.querySelectorAll("[data-mode=fs]").forEach(b => { b.innerHTML = isFS() ? IC.fsOff : I.fs; b.title = (isFS() ? "Thoát toàn màn hình" : "Toàn màn hình") + " (f)"; b.setAttribute("aria-label", b.title); });
+  }
+  function toggleTheater() {
+    theater = !theater; localStorage.setItem(THEATER_KEY, theater ? "1" : "0"); syncModeButtons();
+    if (theater) $("pl")?.scrollIntoView({block: "nearest"});
+  }
+  function toggleFS() {
+    const pl = $("pl"); if (!pl) return;
+    const fail = () => toast("Trình duyệt không cho phép toàn màn hình ở đây.");
+    try { isFS() ? document.exitFullscreen() : (pl.requestFullscreen ? pl.requestFullscreen().catch(fail) : ($("vid")?.webkitEnterFullscreen?.() ?? fail())); } catch (_) { fail(); }
+  }
+  // Nút nổi góc trên bên phải khung phim (dùng cho video thật vì thanh điều khiển là của trình duyệt)
+  const modeBar = () => `<div class="vm"><button type="button" data-mode="th"></button><button type="button" data-mode="fs"></button></div>`;
+  document.addEventListener("fullscreenchange", syncModeButtons);
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-mode]"); if (!b) return;
+    b.dataset.mode === "th" ? toggleTheater() : toggleFS();
+  });
+  addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input,textarea,select,[contenteditable]")) return;
+    const k = e.key.toLowerCase();
+    if (k === "t" && !isFS()) { e.preventDefault(); toggleTheater(); }
+    else if (k === "f") { e.preventDefault(); toggleFS(); }
+  });
+  // Rời trang (đóng tab, bấm sang trang khác): lưu vị trí đang xem lần cuối
+  addEventListener("pagehide", () => { if (leave) leave(); });
+
+  // Tập theo số tập thật (crawler có thể có tập 1, 2, 5...). Trả về vị trí trong danh sách, bắt đầu từ 1.
+  const epIdx = (m, s, n) => { const eps = m.S?.[s-1]?.eps; if (!eps) return n; const i = eps.findIndex(x => x.number === n); return i < 0 ? 1 : i + 1; };
+  const epNum = (m, s, i) => m.S?.[s-1]?.eps[i-1]?.number ?? i;
+  const WI = (m, s, i) => W(m, s, epNum(m, s, i));
+
+  function view(m, s, e, prog = []) {
+    clearInterval(ptimer); leave = null;
+    const key = (s, n) => s + "-" + n, P = {};
+    prog.forEach(h => { P[key(h.season, h.episode)] = h; });
+    const S=nS(m);s=Math.min(Math.max(s,1),S);const E=nE(m,s);e=Math.min(Math.max(e,1),E);
+    const name=(s,i)=>m.S?.[s-1]?.eps[i-1]?.name||(m.ep?"Tập "+epNum(m,s,i):"FULL");
+    const nxt=e<E?[s,e+1]:s<S?[s+1,1]:null;
+    const total=m.ep?(40+((m.id*7+s*3+e*5)%20))*60:7080;
+    const t=x=>{const h=Math.floor(x/3600),mi=Math.floor(x%3600/60),se=Math.floor(x%60);return (h?h+":"+pad(mi):mi)+":"+pad(se)};
+    document.title = `${m.t} - ${epName(m,s,epNum(m,s,e))} · Phim3D`;
+    setMain(`<div class="wtop"><div class="h"><b>${esc(m.t)}</b><small>${epName(m,s,epNum(m,s,e))}</small></div>
+     <button class="btn y sm" id="orig">${I.wave}Nghe âm thanh gốc</button><button class="btn yo sm" data-t="Đã gửi báo lỗi tập này.">${I.flag}Báo lỗi</button><button class="btn o sm" data-t="Đã đưa tập này vào hàng chờ dịch lại.">${I.re}Dịch lại</button><a class="btn o sm" href="${D(m)}">${I.x}Đóng</a></div>
+    <div class="wrap"><div class="pl" id="pl"><div class="art">${art(m,1600,900,false)}</div><div class="ov"><b>${esc(m.t)}</b>${epName(m,s,epNum(m,s,e))}</div>
+     <button class="big" id="big" aria-label="Phát">${I.play.replace(/18/g,"30")}</button>
+     <div class="cb"><div class="tr" id="tr"><div><i id="pg"></i></div></div><div class="row2">
+      <button class="ib" id="pp" aria-label="Phát/Dừng">${I.play}</button><button class="ib" data-sk="-10" aria-label="Lùi 10 giây">${I.b10}</button><button class="ib" data-sk="10" aria-label="Tới 10 giây">${I.f10}</button>${nxt?`<a class="ib" href="${WI(m,nxt[0],nxt[1])}" aria-label="Tập tiếp theo">${I.nx}</a>`:""}<button class="ib" id="vol" aria-label="Âm lượng">${I.vol}</button>
+      <span class="tm"><b id="tm">0:00</b> <span>/ ${t(total)}</span></span><span style="flex:1"></span>
+      <button class="ib" data-t="Chất lượng: ${esc(m.q)} · Tốc độ: 1x" aria-label="Cài đặt">${I.gear}</button><button class="ib" data-mode="th"></button><button class="ib" data-mode="fs"></button></div></div></div>
+     <div class="wb"><div>
+      <a class="bc" href="${D(m)}">${esc(m.t)} ›</a>
+      <h1>${epName(m,s,epNum(m,s,e))}</h1>
+      <div class="meta"><span>${I.srv} Máy chủ riêng</span><span class="chip g chip s">Bản dịch 6.0</span><span>${dur(m,s,e)}</span><span>Phát hành ${day0(m,s)}</span><span>${fmt(views(m)%900+1)} lượt xem</span></div>
+      <div class="tn"><span class="fi">${I.flag}</span><div><b>Tập này dùng bản dịch 6.0</b><small>Gặp lỗi dịch? Bấm Dịch lại, tập này sẽ vào hàng chờ và được dịch lại theo bản mới nhất.</small></div><button class="btn o sm" data-t="Đã đưa tập này vào hàng chờ dịch lại.">${I.re}Dịch lại</button><button class="btn y sm" data-t="Đã gửi báo lỗi tập này.">${I.flag}Báo lỗi</button></div>
+      <p style="color:#d7e0e1">${esc(m.d)}</p>
+      <div class="acts">${ub("saved",m)}${ub("follows",m)}<a class="btn o sm" href="${D(m)}">Tất cả các tập</a></div>
+     </div>
+     <aside class="sp"><div class="top"><a ${s>1?`href="${WI(m,s-1,1)}"`:""} class="${s>1?"":"x"}" aria-label="Phần trước">${I.l}</a><div><b>Phần ${s}</b><small>${E} tập · Đang xem</small></div><a ${s<S?`href="${WI(m,s+1,1)}"`:""} class="${s<S?"":"x"}" aria-label="Phần sau">${I.r}</a></div>
+      <div class="ssr">${Array.from({length:S},(_,i)=>`<a href="${WI(m,i+1,1)}" class="${i+1===s?"on":""}">Phần ${i+1}</a>`).join("")}</div>
+      <div class="el">${Array.from({length:E},(_,i)=>`<a class="ei ${i+1===e?"on":""}" href="${WI(m,s,i+1)}">${thumb(m,s,i+1,i+1===e).replace(/<\/div>$/, progBar(P[key(s,epNum(m,s,i+1))])+"</div>")}<div><div class="cs"><span class="chip chip s">NGUỒN RIÊNG</span><span class="chip y chip s">${m.id%2?"PHỤ ĐỀ":"THUYẾT MINH"}</span>${i+1===e?'<span class="now">Đang xem</span>':""}</div><h3>${esc(name(s,i+1))}</h3><time>${day0(m,s)}</time></div></a>`).join("")}</div>
+      ${s<S?`<a class="nx" href="${WI(m,s+1,1)}">▷ Xem Phần ${s+1} · ${nE(m,s+1)} tập</a>`:(m.api?m.next:m.ep)?`<div class="nx muted">Phần ${m.next?.number??S+1} đang được xử lý</div>`:""}
+     </aside></div>
+     ${nxt?`<a class="next" href="${WI(m,nxt[0],nxt[1])}"><div><small>⏭ Tập tiếp theo</small><b>${epName(m,nxt[0],epNum(m,nxt[0],nxt[1]))}</b></div>${thumb(m,nxt[0],nxt[1])}</a>`:""}
+     ${comments(!m.api)}
+    </div>`);
+    P3.cmt = {id: m.id, season: s, episode: epNum(m, s, e)};
+    syncModeButtons();
+    if (APIMODE) loadComments();
+    // Vị trí đã lưu của tập này (bỏ qua nếu mới xem vài giây hoặc đã xem gần hết)
+    const EN = epNum(m, s, e), sv = P[key(s, EN)];
+    const resume = sv && sv.position > 5 && (!sv.duration || sv.position < sv.duration - 15) ? sv.position : 0;
+    const save = (pos, d, ka) => saveProgress(m.id, s, EN, pos, d, ka);
+    const url = m.S?.[s-1]?.eps[e-1]?.video_url;
+    if (url) return playReal(url, resume, save);
+    // Chưa có video thật: trình phát giả lập để xem bố cục
+    let cur=Math.min(resume,total),on=false,played=false;const pl=$("pl"),pg=$("pg"),tm=$("tm"),pp=$("pp");
+    const draw=()=>{pg.style.width=cur/total*100+"%";tm.textContent=t(cur)};
+    const tog=()=>{on=!on;played=true;pl.classList.toggle("playing",on);pp.innerHTML=on?I.pause:I.play;clearInterval(ptimer);
+      if(on)ptimer=setInterval(()=>{cur=Math.min(total,cur+1);draw();if(cur%10===0)save(cur,total);if(cur>=total)tog()},1000);else save(cur,total)};
+    leave=()=>{if(played)save(cur,total,true)};
+    if(cur){draw();toast("Xem tiếp từ "+tfmt(cur))}
+    $("big").onclick=tog;pp.onclick=tog;
+    pl.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>{cur=Math.max(0,Math.min(total,cur+ +b.dataset.sk));draw()});
+    $("tr").onclick=ev=>{const r=ev.currentTarget.getBoundingClientRect();cur=Math.round((ev.clientX-r.left)/r.width*total);draw()};
+    $("vol").onclick=ev=>{const b=ev.currentTarget;b.style.opacity=b.style.opacity==="0.4"?"1":"0.4";toast(b.style.opacity==="1"?"Đã bật tiếng":"Đã tắt tiếng")};
+    $("orig").onclick=ev=>{const b=ev.currentTarget,o=b.classList.toggle("yo");b.classList.toggle("y",!o);b.innerHTML=I.wave+(o?"Nghe lồng tiếng":"Nghe âm thanh gốc");toast(o?"Đang phát âm thanh gốc":"Đang phát bản lồng tiếng")};
+  }
+
+  function playReal(url, resume, save) {
+    const pl = $("pl");
+    pl.innerHTML = '<video id="vid" controls playsinline controlslist="nofullscreen" style="width:100%;height:100%;background:#000"></video>' + modeBar();
+    syncModeButtons();
+    const v = $("vid");
+    let last = 0, played = false;
+    v.addEventListener("loadedmetadata", () => {
+      if (resume && (!v.duration || resume < v.duration - 5)) { v.currentTime = resume; toast("Xem tiếp từ " + tfmt(resume)); }
+    }, {once: true});
+    v.addEventListener("play", () => { played = true; });
+    // Lưu mỗi 10 giây khi đang phát, khi dừng và khi xem hết
+    v.addEventListener("timeupdate", () => { if (played && Math.abs(v.currentTime - last) >= 10) { last = v.currentTime; save(v.currentTime, v.duration); } });
+    v.addEventListener("pause", () => { if (played && !v.ended) save(v.currentTime, v.duration); });
+    v.addEventListener("ended", () => save(v.duration, v.duration));
+    leave = () => { if (played) save(v.currentTime, v.duration, true); };
+    if (/\.m3u8(\?|$)/.test(url) && !v.canPlayType("application/vnd.apple.mpegurl")) {
+      const go = () => { const h = new Hls(); h.loadSource(url); h.attachMedia(v); };
+      if (window.Hls) return go();
+      const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/hls.js@1.6.19/dist/hls.min.js"; sc.onload = go; sc.onerror = () => toast("Không tải được trình phát HLS."); document.head.appendChild(sc);
+    } else v.src = url;
+  }
+
+  let movie, counted = false;
+  async function page() {
+    if (!movie) {
+      movie = await movieBySlug(slug);
+      if (!movie) { document.title = "Không tìm thấy phim · Phim3D"; return msg("Không tìm thấy phim. Có thể phim đã bị xoá hoặc đang được cập nhật."); }
+    }
+    const s = Math.min(Math.max(wantS, 1), nS(movie));
+    view(movie, s, epIdx(movie, s, wantE), await movieProgress(movie.id));
+    if (APIMODE && !counted) { counted = true; fetch(`/api/movies/${movie.id}/view`, {method: "POST"}).catch(() => {}); }
+  }
+  P3.start("", page);
+})();
