@@ -63,7 +63,13 @@ function drawShell(active){
   <label>Email<input id="ae" type="email" required maxlength="120" autocomplete="email"></label>
   <label id="anw" hidden>Tên hiển thị<input id="an" maxlength="40" autocomplete="nickname"></label>
   <label>Mật khẩu<input id="ap" type="password" required minlength="6" maxlength="128" autocomplete="current-password"></label>
-  <p class="aerr" id="aerr" role="alert"></p><button class="btn p" id="asub">Đăng nhập</button></form></div>`;
+  <p class="aerr" id="aerr" role="alert"></p><button class="btn p" id="asub">Đăng nhập</button></form></div>
+<div class="modal" id="rm" hidden><form class="mbox rpf" id="rf"><button type="button" class="ib x" id="rmx" aria-label="Đóng">✕</button>
+  <h3>Báo lỗi</h3><p class="muted" id="rwhat"></p>
+  <div class="rr" id="rr" role="radiogroup" aria-label="Loại lỗi"></div>
+  <label>Mô tả thêm <span id="rreq">(không bắt buộc)</span><textarea id="rn" maxlength="500" rows="3" placeholder="Ví dụ: video dừng ở phút 12, phụ đề lệch 2 giây..."></textarea></label>
+  <input id="rhp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+  <p class="aerr" id="rerr" role="alert"></p><button class="btn p" id="rsub">Gửi báo lỗi</button></form></div>`;
   $("site-footer").outerHTML = `<footer>
   <div class="wrap">
     <div><a class="logo" href="/">Phim<b>3D</b></a><p>Xem phim bộ, phim lẻ, phim 3D và hoạt hình, cập nhật tập mới mỗi ngày.</p></div>
@@ -233,12 +239,38 @@ function setAuthMode(mode){
 // Sau khi đăng nhập/đăng xuất, vẽ lại trang hiện tại để nút Lưu/Thích và form bình luận đúng trạng thái
 const rerender=()=>P3.page&&P3.page();
 
+// Báo lỗi: nút có data-report mở form; trang gán P3.rep = {id, season?, episode?, label}
+const RREASONS=[["video","Video không phát"],["wrong_episode","Sai tập / sai phim"],["subtitle","Phụ đề lỗi"],["audio","Âm thanh lỗi"],["info","Sai thông tin phim"],["other","Khác"]];
+function openReport(){
+  const r=P3.rep;if(!r)return;
+  if(!APIMODE)return toast("Báo lỗi chỉ gửi được khi chạy web qua backend.");
+  const ep=r.episode!=null;
+  $("rwhat").textContent=r.label||"";
+  $("rr").innerHTML=RREASONS.filter(([k])=>ep?k!=="info":!["subtitle","audio"].includes(k))
+    .map(([k,l],i)=>`<label><input type="radio" name="rsn" value="${k}" ${i?"":"checked"}><span>${l}</span></label>`).join("");
+  $("rn").value="";$("rerr").textContent="";$("rhp").value="";$("rreq").textContent="(không bắt buộc)";
+  $("rm").hidden=false;
+}
+function bindReport(){
+  $("rm").addEventListener("click",e=>{if(e.target.id==="rm"||e.target.closest("#rmx"))$("rm").hidden=true});
+  $("rr").addEventListener("change",()=>{const o=$("rf").rsn.value==="other";$("rreq").textContent=o?"(bắt buộc)":"(không bắt buộc)";$("rn").required=o});
+  $("rf").addEventListener("submit",async e=>{
+    e.preventDefault();const r=P3.rep,b=$("rsub");if(!r)return;
+    const body={movie_id:r.id,season:r.season??null,episode:r.episode??null,reason:$("rf").rsn.value,note:$("rn").value.trim(),page_url:location.href,website:$("rhp").value};
+    b.disabled=true;$("rerr").textContent="";
+    try{await api("/api/reports",{method:"POST",body:JSON.stringify(body)});$("rm").hidden=true;toast("Đã gửi báo lỗi. Cảm ơn bạn!")}
+    catch(x){$("rerr").textContent=x.message}
+    b.disabled=false;
+  });
+}
+
 function bindShell(){
+  bindReport();
   $("am").addEventListener("click",e=>{
     if(e.target.id==="am"||e.target.closest("#amx"))$("am").hidden=true;
     const t=e.target.closest("[data-am]");if(t)setAuthMode(t.dataset.am);
   });
-  addEventListener("keydown",e=>{if(e.key==="Escape"){$("am").hidden=true;const dd=$("dd");if(dd)dd.hidden=true}});
+  addEventListener("keydown",e=>{if(e.key==="Escape"){$("am").hidden=true;$("rm").hidden=true;const dd=$("dd");if(dd)dd.hidden=true}});
   $("af").addEventListener("submit",async e=>{
     e.preventDefault();
     const mode=e.target.dataset.mode,b=$("asub"),err=$("aerr");
@@ -280,6 +312,7 @@ function bindShell(){
     if(rm){const [k,mid]=rm.dataset.rm.split(":");try{await api(`/api/me/${k}/${mid}`,{method:"DELETE"});ME[k]=ME[k].filter(x=>x!=mid);rm.closest(".itm").remove();toast("Đã bỏ khỏi danh sách")}catch(x){toast(x.message)}return}
     // Nút nhỏ dùng chung trong nội dung trang
     if(!t.closest("#app"))return;
+    if(t.closest("[data-report]"))return openReport();
     const tb=t.closest("[data-t]");
     if(tb){toast(tb.dataset.t);return}
     const cp=t.closest("[data-copy]");

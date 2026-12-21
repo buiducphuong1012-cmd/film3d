@@ -318,3 +318,27 @@ body.theater .pl>.art{opacity:.6}
 .pl{cursor:pointer}
 .pl .cb{cursor:default}
 .wtop .h{flex:1 1 150px}
+/* menu cài đặt trình phát + nút tua */
+.skb{position:relative}
+.skb .n{position:absolute;left:0;right:0;top:50%;transform:translateY(-38%);font-size:8px;font-weight:800;text-align:center;pointer-events:none}
+.pl .vset{position:absolute;top:60px;right:12px;z-index:7;width:min(300px,calc(100% - 24px));max-height:calc(100% - 80px);overflow:auto;background:#0b1215f2;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 10px 40px #000b;cursor:default;font-size:14px}
+.pl .vset h4{margin:4px 4px 8px;font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.pl .vset .opts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.pl .vset .opts button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px;cursor:pointer;font-size:13px}
+.pl .vset .opts button.on{background:var(--acc);color:var(--on);border-color:transparent;font-weight:700}
+.pl .vset .it{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 6px;border-radius:8px;cursor:pointer;text-align:left;color:inherit;font-size:14px}
+.pl .vset .it:hover{background:#ffffff12}
+.pl .flash{position:absolute;top:50%;transform:translate(-50%,-50%);z-index:4;background:#000a;border-radius:40px;padding:10px 18px;font-weight:700;pointer-events:none;animation:fl .7s forwards}
+@keyframes fl{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
+
+/* Form báo lỗi */
+.rpf h3{margin:0;font-size:20px}
+.rpf>p.muted{margin:4px 0 12px;font-size:14px}
+.rr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mbox .rr label{margin:0;display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);font-size:14px}
+.mbox .rr label:has(input:checked){border-color:var(--acc);background:#2ed3a314}
+.mbox .rr input{display:inline;width:auto;margin:0;accent-color:var(--acc)}
+.mbox textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:15px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);resize:vertical}
+.mbox textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+@media(max-width:420px){.rr{grid-template-columns:1fr}}

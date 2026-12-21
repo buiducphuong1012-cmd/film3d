@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from . import db
 from .account import router as account_router
 from .history import router as history_router
+from .reports import router as reports_router
 from .auth import current_user
 from .config import settings
 from .text import no_accent
@@ -162,6 +163,7 @@ async def add_comment(movie_id: int, body: CommentIn, user: dict | None = Depend
 
 app.include_router(history_router)  # trước account_router (xem history.py)
 app.include_router(account_router)
+app.include_router(reports_router)
 
 # Phục vụ giao diện (đặt sau cùng để không đè lên /api). Mỗi kiểu đường dẫn có một trang HTML riêng.
 if settings.frontend_dir and Path(settings.frontend_dir).is_dir():

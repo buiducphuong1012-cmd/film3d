@@ -60,7 +60,55 @@
   }
 
   // Nút nổi góc trên bên phải khung phim (dùng cho video thật vì thanh điều khiển là của trình duyệt)
-  const modeBar = () => `<div class="vm"><button type="button" data-mode="th"></button><button type="button" data-mode="fs"></button></div>`;
+  /* ----- Tua theo bước (5/10/15/30/60 giây) + menu cài đặt tiếng Việt (thay menu gốc của trình duyệt) ----- */
+  const STEP_KEY = "p3_seek_step", STEPS = [5, 10, 15, 30, 60], RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
+  let step = STEPS.includes(+localStorage.getItem(STEP_KEY)) ? +localStorage.getItem(STEP_KEY) : 10;
+  let ctl = null; // trình phát hiện tại: {seek(giây), rate(), setRate(x), pip?, download?}
+  const seekBtns = cls => `<button type="button" class="${cls} skb" data-seek="-1" title="Tua lùi ${step} giây (←)">${I.b10}<span class="n">${step}</span></button><button type="button" class="${cls} skb" data-seek="1" title="Tua tới ${step} giây (→)">${I.f10}<span class="n">${step}</span></button>`;
+  const gearBtn = cls => `<button type="button" class="${cls}" data-vset title="Cài đặt">${I.gear}</button>`;
+  function flash(text, right) {
+    const pl = $("pl"); if (!pl) return;
+    pl.querySelector(".flash")?.remove();
+    pl.insertAdjacentHTML("beforeend", `<div class="flash" style="left:${right ? 75 : 25}%">${text}</div>`);
+    setTimeout(() => pl.querySelector(".flash")?.remove(), 800);
+  }
+  function doSeek(dir) { if (!ctl) return; ctl.seek(dir * step); flash(`${dir < 0 ? "−" : "+"}${step} giây`, dir > 0); }
+  function drawSettings() {
+    const box = $("vset"); if (!box || !ctl) return;
+    const r = ctl.rate();
+    box.innerHTML = `<h4>Tốc độ phát</h4><div class="opts">${RATES.map(x => `<button type="button" data-rate="${x}" class="${x === r ? "on" : ""}">${x === 1 ? "Bình thường" : x + "x"}</button>`).join("")}</div>
+      <h4>Bước tua</h4><div class="opts">${STEPS.map(x => `<button type="button" data-step="${x}" class="${x === step ? "on" : ""}">${x} giây</button>`).join("")}</div>
+      ${ctl.pip ? `<button type="button" class="it" id="pipbtn">${I.fs}${document.pictureInPictureElement ? "Thoát hình trong hình" : "Hình trong hình"}</button>` : ""}
+      ${ctl.download ? `<a class="it" href="${esc(ctl.download)}" target="_blank" rel="noopener" download>${I.down}Tải video</a>` : ""}`;
+  }
+  function toggleSettings(force) {
+    const pl = $("pl"); if (!pl) return;
+    let box = $("vset");
+    if (box && force !== true) { box.remove(); return; }
+    if (!box) { pl.insertAdjacentHTML("beforeend", '<div class="vset" id="vset"></div>'); }
+    drawSettings();
+  }
+  document.addEventListener("click", async e => {
+    const t = e.target;
+    if (t.closest("[data-seek]")) return doSeek(+t.closest("[data-seek]").dataset.seek);
+    if (t.closest("[data-vset]")) return toggleSettings();
+    const r = t.closest("[data-rate]");
+    if (r && ctl) { ctl.setRate(+r.dataset.rate); drawSettings(); toast(`Tốc độ phát: ${+r.dataset.rate === 1 ? "bình thường" : r.dataset.rate + "x"}`); return; }
+    const st = t.closest("[data-step]");
+    if (st) {
+      step = +st.dataset.step; localStorage.setItem(STEP_KEY, step);
+      document.querySelectorAll("[data-seek]").forEach(b => { b.querySelector(".n").textContent = step; b.title = `${+b.dataset.seek < 0 ? "Tua lùi" : "Tua tới"} ${step} giây (${+b.dataset.seek < 0 ? "←" : "→"})`; });
+      drawSettings(); toast(`Mỗi lần tua ${step} giây`); return;
+    }
+    if (t.closest("#pipbtn") && ctl?.pip) { try { await ctl.pip(); } catch (_) { toast("Trình duyệt không hỗ trợ hình trong hình."); } $("vset")?.remove(); return; }
+    if (!t.closest("#vset")) $("vset")?.remove();
+  });
+  addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input,textarea,select,[contenteditable]")) return;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); doSeek(e.key === "ArrowLeft" ? -1 : 1); }
+  });
+
+  const modeBar = () => `<div class="vm">${seekBtns("")}${gearBtn("")}<button type="button" data-mode="th"></button><button type="button" data-mode="fs"></button></div>`;
   document.addEventListener("fullscreenchange", syncModeButtons);
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-mode]"); if (!b) return;
@@ -81,7 +129,7 @@
   const WI = (m, s, i) => W(m, s, epNum(m, s, i));
 
   function view(m, s, e, prog = []) {
-    clearInterval(ptimer); leave = null; cancelNext();
+    clearInterval(ptimer); leave = null; cancelNext(); ctl = null;
     const key = (s, n) => s + "-" + n, P = {};
     prog.forEach(h => { P[key(h.season, h.episode)] = h; });
     const S=nS(m);s=Math.min(Math.max(s,1),S);const E=nE(m,s);e=Math.min(Math.max(e,1),E);
@@ -91,20 +139,20 @@
     const t=x=>{const h=Math.floor(x/3600),mi=Math.floor(x%3600/60),se=Math.floor(x%60);return (h?h+":"+pad(mi):mi)+":"+pad(se)};
     document.title = `${m.t} - ${epName(m,s,epNum(m,s,e))} · Phim3D`;
     setMain(`<div class="wtop"><div class="h"><b>${esc(m.t)}</b><small>${epName(m,s,epNum(m,s,e))}</small></div>
-     <button class="btn o sm ${autoNext?"on":""}" id="autonext" title="Tự chuyển sang tập tiếp theo khi xem hết">${autoLabel()}</button><button class="btn y sm" id="orig">${I.wave}Nghe âm thanh gốc</button><button class="btn yo sm" data-t="Đã gửi báo lỗi tập này.">${I.flag}Báo lỗi</button><button class="btn o sm" data-t="Đã đưa tập này vào hàng chờ dịch lại.">${I.re}Dịch lại</button><a class="btn o sm" href="${D(m)}">${I.x}Đóng</a></div>
+</div>
     <div class="wrap"><div class="pl" id="pl"><div class="art">${art(m,1600,900,false)}</div><div class="ov"><b>${esc(m.t)}</b>${epName(m,s,epNum(m,s,e))}</div>
      <button class="big" id="big" aria-label="Phát">${I.play.replace(/18/g,"30")}</button>
      <div class="cb"><div class="tr" id="tr"><div><i id="pg"></i></div></div><div class="row2">
-      <button class="ib" id="pp" aria-label="Phát/Dừng">${I.play}</button><button class="ib" data-sk="-10" aria-label="Lùi 10 giây">${I.b10}</button><button class="ib" data-sk="10" aria-label="Tới 10 giây">${I.f10}</button>${nxt?`<a class="ib" href="${WI(m,nxt[0],nxt[1])}" aria-label="Tập tiếp theo">${I.nx}</a>`:""}<button class="ib" id="vol" aria-label="Âm lượng">${I.vol}</button>
+      <button class="ib" id="pp" aria-label="Phát/Dừng">${I.play}</button>${seekBtns("ib")}${nxt?`<a class="ib" href="${WI(m,nxt[0],nxt[1])}" aria-label="Tập tiếp theo">${I.nx}</a>`:""}<button class="ib" id="vol" aria-label="Âm lượng">${I.vol}</button>
       <span class="tm"><b id="tm">0:00</b> <span>/ ${t(total)}</span></span><span style="flex:1"></span>
-      <button class="ib" data-t="Chất lượng: ${esc(m.q)} · Tốc độ: 1x" aria-label="Cài đặt">${I.gear}</button><button class="ib" data-mode="th"></button><button class="ib" data-mode="fs"></button></div></div></div>
+      ${gearBtn("ib")}<button class="ib" data-mode="th"></button><button class="ib" data-mode="fs"></button></div></div></div>
      <div class="wb"><div>
       <a class="bc" href="${D(m)}">${esc(m.t)} ›</a>
       <h1>${epName(m,s,epNum(m,s,e))}</h1>
       <div class="meta"><span>${I.srv} Máy chủ riêng</span><span class="chip g chip s">Bản dịch 6.0</span><span>${dur(m,s,e)}</span><span>Phát hành ${day0(m,s)}</span><span>${fmt(views(m)%900+1)} lượt xem</span></div>
-      <div class="tn"><span class="fi">${I.flag}</span><div><b>Tập này dùng bản dịch 6.0</b><small>Gặp lỗi dịch? Bấm Dịch lại, tập này sẽ vào hàng chờ và được dịch lại theo bản mới nhất.</small></div><button class="btn o sm" data-t="Đã đưa tập này vào hàng chờ dịch lại.">${I.re}Dịch lại</button><button class="btn y sm" data-t="Đã gửi báo lỗi tập này.">${I.flag}Báo lỗi</button></div>
+      <div class="tn"><span class="fi">${I.flag}</span><div><b>Tập này dùng bản dịch 6.0</b><small>Gặp lỗi dịch? Bấm Dịch lại, tập này sẽ vào hàng chờ và được dịch lại theo bản mới nhất.</small></div><button class="btn o sm" data-t="Đã đưa tập này vào hàng chờ dịch lại.">${I.re}Dịch lại</button><button class="btn y sm" data-report>${I.flag}Báo lỗi</button></div>
       <p style="color:#d7e0e1">${esc(m.d)}</p>
-      <div class="acts">${ub("saved",m)}${ub("follows",m)}<a class="btn o sm" href="${D(m)}">Tất cả các tập</a></div>
+      <div class="acts">${ub("saved",m)}${ub("follows",m)}<a class="btn o sm" href="${D(m)}">Tất cả các tập</a>${nxt?`<a class="btn c sm" href="${WI(m,nxt[0],nxt[1])}">${I.nx}Tập tiếp theo</a>`:""}<button class="btn o sm ${autoNext?"on":""}" id="autonext" title="Tự chuyển sang tập tiếp theo khi xem hết">${autoLabel()}</button><button class="btn yo sm" data-report>${I.flag}Báo lỗi</button></div>
      </div>
      <aside class="sp"><div class="top"><a ${s>1?`href="${WI(m,s-1,1)}"`:""} class="${s>1?"":"x"}" aria-label="Phần trước">${I.l}</a><div><b>Phần ${s}</b><small>${E} tập · Đang xem</small></div><a ${s<S?`href="${WI(m,s+1,1)}"`:""} class="${s<S?"":"x"}" aria-label="Phần sau">${I.r}</a></div>
       <div class="ssr">${Array.from({length:S},(_,i)=>`<a href="${WI(m,i+1,1)}" class="${i+1===s?"on":""}">Phần ${i+1}</a>`).join("")}</div>
@@ -115,6 +163,7 @@
      ${comments(!m.api)}
     </div>`);
     P3.cmt = {id: m.id, season: s, episode: epNum(m, s, e)};
+    P3.rep = {...P3.cmt, label: `${m.t} · Phần ${s} · Tập ${P3.cmt.episode}`};
     syncModeButtons();
     if (APIMODE) loadComments();
     // Vị trí đã lưu của tập này (bỏ qua nếu mới xem vài giây hoặc đã xem gần hết)
@@ -130,35 +179,47 @@
     let cur=Math.min(resume,total),on=false,played=false;const pl=$("pl"),pg=$("pg"),tm=$("tm"),pp=$("pp");
     const draw=()=>{pg.style.width=cur/total*100+"%";tm.textContent=t(cur)};
     const tog=()=>{on=!on;played=true;pl.classList.toggle("playing",on);pp.innerHTML=on?I.pause:I.play;clearInterval(ptimer);
-      if(on){cancelNext();ptimer=setInterval(()=>{cur=Math.min(total,cur+1);draw();if(cur%10===0)save(cur,total);if(cur>=total){tog();if(next)startNext(next.href,next.label)}},1000)}else save(cur,total)};
+      if(on){cancelNext();let k=0;ptimer=setInterval(()=>{cur=Math.min(total,cur+rate);draw();if(++k%10===0)save(cur,total);if(cur>=total){tog();if(next)startNext(next.href,next.label)}},1000)}else save(cur,total)};
+    let rate=1;
+    ctl={seek:d=>{cur=Math.max(0,Math.min(total,cur+d));draw()},rate:()=>rate,setRate:x=>{rate=x}};
     leave=()=>{if(played)save(cur,total,true)};
     if(cur){draw();toast("Xem tiếp từ "+tfmt(cur))}
     $("big").onclick=tog;pp.onclick=tog;
-    bindSurface(pl,tog,e=>!!e.target.closest(".cb,.vm,.big,.nxo,a,button"));
+    bindSurface(pl,tog,e=>!!e.target.closest(".cb,.vm,.big,.nxo,.vset,a,button"));
     if(auto)tog();
-    pl.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>{cur=Math.max(0,Math.min(total,cur+ +b.dataset.sk));draw()});
     $("tr").onclick=ev=>{const r=ev.currentTarget.getBoundingClientRect();cur=Math.round((ev.clientX-r.left)/r.width*total);draw()};
     $("vol").onclick=ev=>{const b=ev.currentTarget;b.style.opacity=b.style.opacity==="0.4"?"1":"0.4";toast(b.style.opacity==="1"?"Đã bật tiếng":"Đã tắt tiếng")};
-    $("orig").onclick=ev=>{const b=ev.currentTarget,o=b.classList.toggle("yo");b.classList.toggle("y",!o);b.innerHTML=I.wave+(o?"Nghe lồng tiếng":"Nghe âm thanh gốc");toast(o?"Đang phát âm thanh gốc":"Đang phát bản lồng tiếng")};
   }
 
   function playReal(url, resume, save, next, auto) {
     const pl = $("pl");
-    pl.innerHTML = '<video id="vid" controls playsinline controlslist="nofullscreen" style="width:100%;height:100%;background:#000"></video>' + modeBar();
+    pl.innerHTML = '<video id="vid" controls playsinline controlslist="nofullscreen nodownload noplaybackrate" disablepictureinpicture style="width:100%;height:100%;background:#000"></video>' + modeBar();
     syncModeButtons();
     const v = $("vid");
     let last = 0, played = false;
+    ctl = {
+      seek: d => { v.currentTime = Math.max(0, Math.min(v.duration || Infinity, v.currentTime + d)); },
+      rate: () => v.playbackRate, setRate: x => { v.playbackRate = x; },
+      // Ẩn mục "Picture in picture" tiếng Anh của trình duyệt; bật tạm khi người dùng chọn từ menu tiếng Việt
+      pip: document.pictureInPictureEnabled ? async () => {
+        if (document.pictureInPictureElement) return document.exitPictureInPicture();
+        v.disablePictureInPicture = false;
+        try { await v.requestPictureInPicture(); } catch (e) { v.disablePictureInPicture = true; throw e; }
+      } : null,
+      download: url,
+    };
     v.addEventListener("loadedmetadata", () => {
       if (resume && (!v.duration || resume < v.duration - 5)) { v.currentTime = resume; toast("Xem tiếp từ " + tfmt(resume)); }
       if (auto) v.play().catch(() => toast("Bấm vào video để phát"));
     }, {once: true});
     v.addEventListener("play", () => { played = true; cancelNext(); });
+    v.addEventListener("leavepictureinpicture", () => { v.disablePictureInPicture = true; });
     // Bấm vào hình: phát/dừng. Bỏ qua thanh điều khiển của trình duyệt (khoảng 56px dưới cùng).
     // Firefox tự phát/dừng khi bấm vào video: ghi trạng thái lúc nhấn chuột để không đảo 2 lần.
     let before = true;
     v.addEventListener("pointerdown", () => { before = v.paused; });
     bindSurface(pl, () => { if (v.paused !== before) return; v.paused ? v.play().catch(() => {}) : v.pause(); },
-      e => !!e.target.closest(".vm,.nxo") || e.clientY > v.getBoundingClientRect().bottom - 56);
+      e => !!e.target.closest(".vm,.nxo,.vset") || e.clientY > v.getBoundingClientRect().bottom - 56);
     // Lưu mỗi 10 giây khi đang phát, khi dừng và khi xem hết
     v.addEventListener("timeupdate", () => { if (played && Math.abs(v.currentTime - last) >= 10) { last = v.currentTime; save(v.currentTime, v.duration); } });
     v.addEventListener("pause", () => { if (played && !v.ended) save(v.currentTime, v.duration); });

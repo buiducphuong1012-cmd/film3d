@@ -25,6 +25,10 @@ async def connect():
     await db.history.create_index([("user_id", ASCENDING), ("movie_id", ASCENDING), ("season", ASCENDING),
                                    ("episode", ASCENDING)], unique=True)
     await db.history.create_index([("user_id", ASCENDING), ("updated_at", DESCENDING)])
+    await db.reports.create_index([("status", ASCENDING), ("created_at", DESCENDING)])
+    await db.reports.create_index([("movie_id", ASCENDING), ("created_at", DESCENDING)])
+    await db.reports.create_index([("ip", ASCENDING), ("created_at", DESCENDING)])
+    await db.reports.create_index([("user_id", ASCENDING), ("created_at", DESCENDING)])
 
 
 async def close():
