@@ -19,6 +19,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.datastructures import MutableHeaders
 
 from . import db
 from .account import router as account_router
@@ -43,6 +44,27 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["*"],
 )
+
+
+class NoIndexMiddleware:
+    """Web nội bộ: báo công cụ tìm kiếm không đưa bất kỳ trang, ảnh hay API nào vào kết quả.
+
+    Đừng thêm robots.txt có "Disallow": khi đó Google không đọc được header này và vẫn có thể hiện URL.
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        async def send_noindex(message):
+            if message["type"] == "http.response.start":
+                MutableHeaders(scope=message)["X-Robots-Tag"] = "noindex, nofollow"
+            await send(message)
+
+        await self.app(scope, receive, send_noindex if scope["type"] == "http" else send)
+
+
+app.add_middleware(NoIndexMiddleware)  # thêm sau cùng để bọc ngoài CORS, phủ cả phản hồi preflight
 
 log = logging.getLogger("uvicorn.error")
 
