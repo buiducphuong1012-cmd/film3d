@@ -35,23 +35,24 @@
     o.lock("landscape").catch(() => {});
   }
   document.addEventListener("fullscreenchange", () => { if (!isFS()) try { screen.orientation?.unlock?.(); } catch (_) {} });
-  /* ----- Tự chuyển sang tập tiếp theo khi xem hết (đếm ngược 5 giây, có nút Huỷ, bật/tắt được) ----- */
+  /* ----- Hết video mới hiện khung "Tập tiếp theo" trên khung phim. Bật tự chuyển tập thì đếm ngược 5 giây, có nút Huỷ. ----- */
   const AUTO_KEY = "p3_autonext";
   let autoNext = localStorage.getItem(AUTO_KEY) !== "0", nextTimer = null;
   const autoLabel = () => `${I.nx}Tự chuyển tập${autoNext ? "" : " (tắt)"}`;
   function cancelNext() { clearInterval(nextTimer); nextTimer = null; $("nxo")?.remove(); }
   function startNext(href, label) {
-    if (!href || !autoNext) return;
+    if (!href) return;
     cancelNext();
     let n = 5;
-    $("pl").insertAdjacentHTML("beforeend", `<div class="nxo" id="nxo"><small>Tập tiếp theo</small><b>${esc(label)}</b><div class="cd">Tự chuyển sau <span id="nxs">${n}</span> giây</div><div class="nb"><a class="btn p sm" href="${href}" data-autoplay>${I.play}Xem ngay</a><button type="button" class="btn o sm" id="nxc">Huỷ</button></div></div>`);
+    $("pl").insertAdjacentHTML("beforeend", `<div class="nxo" id="nxo"><small>Tập tiếp theo</small><b>${esc(label)}</b>${autoNext ? `<div class="cd">Tự chuyển sau <span id="nxs">${n}</span> giây</div>` : ""}<div class="nb"><a class="btn p sm" href="${href}" data-autoplay>${I.play}Xem ngay</a><button type="button" class="btn o sm" id="nxc">${autoNext ? "Huỷ" : "Đóng"}</button></div></div>`);
+    if (!autoNext) return;
     nextTimer = setInterval(() => {
       n--; const el = $("nxs"); if (el) el.textContent = n;
       if (n <= 0) { cancelNext(); sessionStorage.setItem("p3_autoplay", "1"); location.href = href; }
     }, 1000);
   }
   document.addEventListener("click", e => {
-    if (e.target.closest("#nxc")) { cancelNext(); toast("Đã huỷ tự chuyển tập"); return; }
+    if (e.target.closest("#nxc")) { if (nextTimer) toast("Đã huỷ tự chuyển tập"); cancelNext(); return; }
     if (e.target.closest("[data-autoplay]")) sessionStorage.setItem("p3_autoplay", "1");
     if (e.target.closest("#autonext")) {
       autoNext = !autoNext; localStorage.setItem(AUTO_KEY, autoNext ? "1" : "0");
@@ -188,7 +189,6 @@
       <div class="el">${Array.from({length:E},(_,i)=>`<a class="ei ${i+1===e?"on":""}" href="${WI(m,s,i+1)}">${thumb(m,s,i+1,i+1===e)}<div><div class="cs"><span class="chip chip s">NGUỒN RIÊNG</span><span class="chip y chip s">${m.id%2?"PHỤ ĐỀ":"THUYẾT MINH"}</span>${i+1===e?'<span class="now">Đang xem</span>':""}</div><h3>${esc(name(s,i+1))}</h3><time>${day0(m,s)}</time></div></a>`).join("")}</div>
       ${s<S?`<a class="nx" href="${WI(m,s+1,1)}">▷ Xem Phần ${s+1} · ${nE(m,s+1)} tập</a>`:(m.api?m.next:m.ep)?`<div class="nx muted">Phần ${m.next?.number??S+1} đang được xử lý</div>`:""}
      </aside></div>
-     ${nxt?`<a class="next" href="${WI(m,nxt[0],nxt[1])}"><div><small>⏭ Tập tiếp theo</small><b>${epName(m,nxt[0],epNum(m,nxt[0],nxt[1]))}</b></div>${thumb(m,nxt[0],nxt[1])}</a>`:""}
      ${comments(!m.api)}
     </div>`);
     P3.cmt = {id: m.id, season: s, episode: epNum(m, s, e)};
@@ -251,6 +251,7 @@
       if (auto) v.play().catch(() => toast("Bấm vào video để phát"));
     }, {once: true});
     v.addEventListener("play", () => { played = true; cancelNext(); });
+    v.addEventListener("seeking", () => { if (!v.ended) cancelNext(); }); // hết video rồi tua lùi lại
     v.addEventListener("leavepictureinpicture", () => { v.disablePictureInPicture = true; });
     // Nút ⚙ hiện rõ khi video đang dừng, tự ẩn khi đang phát (rê chuột vào khung phim để hiện lại)
     const sync = () => pl.classList.toggle("playing", !v.paused && !v.ended);
