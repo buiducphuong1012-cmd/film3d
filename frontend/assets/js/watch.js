@@ -69,12 +69,11 @@
   }
 
   /* ----- Tua theo bước (5/10/15/30/60 giây) + menu cài đặt ⚙ tiếng Việt.
-     Video thật: giữ nguyên menu ⋮ mặc định của trình duyệt (tốc độ, tải xuống, hình trong hình),
-     thêm cụm nút nổi góc trên bên phải: tua lùi, tua tới, ⚙, chế độ rạp, toàn màn hình. ----- */
-  const STEP_KEY = "p3_seek_step", STEPS = [5, 10, 15, 30, 60], RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
+     Video thật: ẩn menu ⋮ của trình duyệt (tốc độ, tải xuống, hình trong hình đều có trong ⚙),
+     thêm cụm nút nổi góc trên bên phải: ⚙, chế độ rạp, toàn màn hình. Tua bằng phím ← → hoặc thanh thời gian. ----- */
+  const STEP_KEY = "p3_seek_step", STEPS = [5, 10, 15, 30, 60], RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
   let step = STEPS.includes(+localStorage.getItem(STEP_KEY)) ? +localStorage.getItem(STEP_KEY) : 10;
   let ctl = null; // trình phát hiện tại: {seek(giây), rate(), setRate(x), pip?, download?}
-  const seekBtns = cls => `<button type="button" class="${cls} skb" data-seek="-1" title="Tua lùi ${step} giây (←)">${I.b10}<span class="n">${step}</span></button><button type="button" class="${cls} skb" data-seek="1" title="Tua tới ${step} giây (→)">${I.f10}<span class="n">${step}</span></button>`;
   const gearBtn = cls => `<button type="button" class="${cls}" data-vset title="Cài đặt">${I.gear}</button>`;
   function flash(text, right) {
     const pl = $("pl"); if (!pl) return;
@@ -87,7 +86,7 @@
     const box = $("vset"); if (!box || !ctl) return;
     const r = ctl.rate();
     box.innerHTML = `<h4>Tốc độ phát</h4><div class="opts">${RATES.map(x => `<button type="button" data-rate="${x}" class="${x === r ? "on" : ""}">${x === 1 ? "Bình thường" : x + "x"}</button>`).join("")}</div>
-      <h4>Bước tua</h4><div class="opts">${STEPS.map(x => `<button type="button" data-step="${x}" class="${x === step ? "on" : ""}">${x} giây</button>`).join("")}</div>
+      <h4 class="kb">Bước tua</h4><div class="opts kb">${STEPS.map(x => `<button type="button" data-step="${x}" class="${x === step ? "on" : ""}">${x} giây</button>`).join("")}</div>
       ${ctl.pip ? `<button type="button" class="it" id="pipbtn">${I.fs}${document.pictureInPictureElement ? "Thoát hình trong hình" : "Hình trong hình"}</button>` : ""}
       ${ctl.download ? `<a class="it" href="${esc(ctl.download)}" target="_blank" rel="noopener" download>${I.down}Tải video</a>` : ""}`;
   }
@@ -100,14 +99,12 @@
   }
   document.addEventListener("click", async e => {
     const t = e.target;
-    if (t.closest("[data-seek]")) return doSeek(+t.closest("[data-seek]").dataset.seek);
     if (t.closest("[data-vset]")) return toggleSettings();
     const r = t.closest("[data-rate]");
     if (r && ctl) { ctl.setRate(+r.dataset.rate); drawSettings(); toast(`Tốc độ phát: ${+r.dataset.rate === 1 ? "bình thường" : r.dataset.rate + "x"}`); return; }
     const st = t.closest("[data-step]");
     if (st) {
       step = +st.dataset.step; localStorage.setItem(STEP_KEY, step);
-      document.querySelectorAll("[data-seek]").forEach(b => { b.querySelector(".n").textContent = step; b.title = `${+b.dataset.seek < 0 ? "Tua lùi" : "Tua tới"} ${step} giây (${+b.dataset.seek < 0 ? "←" : "→"})`; });
       drawSettings(); toast(`Mỗi lần tua ${step} giây`); return;
     }
     if (t.closest("#pipbtn") && ctl?.pip) { try { await ctl.pip(); } catch (_) { toast("Trình duyệt không hỗ trợ hình trong hình."); } $("vset")?.remove(); return; }
@@ -118,7 +115,30 @@
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); doSeek(e.key === "ArrowLeft" ? -1 : 1); }
   });
 
-  const modeBar = () => `<div class="vm">${seekBtns("")}${gearBtn("")}<button type="button" data-mode="th"></button><button type="button" data-mode="fs"></button></div>`;
+  const modeBar = () => `<div class="vm">${gearBtn("")}<button type="button" data-mode="th"></button><button type="button" data-mode="fs"></button></div>`;
+  /* ----- Âm lượng dạng thanh dọc: thay nút loa + thanh ngang của trình duyệt (CSS .vv ẩn phần gốc).
+     Chỉ dùng trên Chrome/Edge/Cốc Cốc... có chuột: trình duyệt khác không ẩn được phần gốc, điện thoại chỉnh bằng phím cứng. ----- */
+  const MUTED = I.vol.replace("M11.5 5.5a3.5 3.5 0 0 1 0 5", "M11.5 6.2l3.6 3.6M15.1 6.2l-3.6 3.6");
+  function bindVolume(pl, v) {
+    if (!/Chrom(e|ium)\//.test(navigator.userAgent) || !matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+    pl.classList.add("vv");
+    pl.insertAdjacentHTML("beforeend", '<div class="vol"><button type="button"></button><div class="vp"><input type="range" min="0" max="100" step="5" aria-label="Âm lượng" aria-orientation="vertical"></div></div>');
+    const box = pl.querySelector(".vol"), b = box.querySelector("button"), sl = box.querySelector("input");
+    const draw = () => {
+      const x = v.muted ? 0 : Math.round(v.volume * 100);
+      if (+sl.value !== x) sl.value = x;
+      sl.style.setProperty("--v", x + "%");
+      b.innerHTML = x ? I.vol : MUTED; b.title = x ? "Tắt tiếng" : "Bật tiếng"; b.setAttribute("aria-label", b.title);
+    };
+    sl.addEventListener("input", () => { v.volume = sl.value / 100; v.muted = !+sl.value; });
+    b.addEventListener("click", () => {
+      if (v.muted || !v.volume) { v.muted = false; if (!v.volume) v.volume = 0.5; } else v.muted = true;
+    });
+    v.addEventListener("volumechange", draw); draw();
+    // Đang phát mà chuột đứng yên 3 giây thì ẩn, cùng lúc với thanh điều khiển của trình duyệt
+    let idle;
+    pl.addEventListener("pointermove", () => { pl.classList.remove("idle"); clearTimeout(idle); idle = setTimeout(() => pl.classList.add("idle"), 3000); });
+  }
   document.addEventListener("fullscreenchange", syncModeButtons);
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-mode]"); if (!b) return;
@@ -153,7 +173,7 @@
     <div class="wrap"><div class="pl ${url?"load":""}" id="pl"><div class="art">${art(m,1600,900,false)}</div><div class="ov"><b>${esc(m.t)}</b>${epName(m,s,epNum(m,s,e))}</div>
      <button class="big" id="big" aria-label="Phát">${I.play.replace(/18/g,"30")}</button>
      <div class="cb"><div class="tr" id="tr"><div><i id="pg"></i></div></div><div class="row2">
-      <button class="ib" id="pp" aria-label="Phát/Dừng">${I.play}</button>${seekBtns("ib")}${nxt?`<a class="ib" href="${WI(m,nxt[0],nxt[1])}" aria-label="Tập tiếp theo">${I.nx}</a>`:""}<button class="ib" id="vol" aria-label="Âm lượng">${I.vol}</button>
+      <button class="ib" id="pp" aria-label="Phát/Dừng">${I.play}</button>${nxt?`<a class="ib" href="${WI(m,nxt[0],nxt[1])}" aria-label="Tập tiếp theo">${I.nx}</a>`:""}<button class="ib" id="vol" aria-label="Âm lượng">${I.vol}</button>
       <span class="tm"><b id="tm">0:00</b> <span>/ ${t(total)}</span></span><span style="flex:1"></span>
       ${gearBtn("ib")}<button class="ib" data-mode="th"></button><button class="ib" data-mode="fs"></button></div></div></div>
      <div class="wb"><div>
@@ -210,14 +230,20 @@
   function playReal(url, resume, save, next, auto) {
     const pl = $("pl");
     pl.classList.remove("load");
-    pl.innerHTML = '<video id="vid" controls playsinline controlslist="nofullscreen" style="width:100%;height:100%;background:#000"></video>' + modeBar();
+    pl.innerHTML = '<video id="vid" controls playsinline controlslist="nofullscreen nodownload noplaybackrate" disablepictureinpicture style="width:100%;height:100%;background:#000"></video>' + modeBar();
     syncModeButtons();
     const v = $("vid");
+    bindVolume(pl, v);
     let last = 0, played = false;
     ctl = {
       seek: d => { v.currentTime = Math.max(0, Math.min(v.duration || Infinity, v.currentTime + d)); },
       rate: () => v.playbackRate, setRate: x => { v.playbackRate = x; },
-      pip: document.pictureInPictureEnabled ? () => document.pictureInPictureElement ? document.exitPictureInPicture() : v.requestPictureInPicture() : null,
+      // disablePictureInPicture để trình duyệt không hiện nút ⋮; chỉ bật tạm khi người xem chọn từ menu ⚙
+      pip: document.pictureInPictureEnabled ? async () => {
+        if (document.pictureInPictureElement) return document.exitPictureInPicture();
+        v.disablePictureInPicture = false;
+        try { await v.requestPictureInPicture(); } catch (e) { v.disablePictureInPicture = true; throw e; }
+      } : null,
       download: url,
     };
     v.addEventListener("loadedmetadata", () => {
@@ -225,17 +251,18 @@
       if (auto) v.play().catch(() => toast("Bấm vào video để phát"));
     }, {once: true});
     v.addEventListener("play", () => { played = true; cancelNext(); });
-    // Nút ⚙ / tua hiện rõ khi video đang dừng, tự ẩn khi đang phát (rê chuột vào khung phim để hiện lại)
+    v.addEventListener("leavepictureinpicture", () => { v.disablePictureInPicture = true; });
+    // Nút ⚙ hiện rõ khi video đang dừng, tự ẩn khi đang phát (rê chuột vào khung phim để hiện lại)
     const sync = () => pl.classList.toggle("playing", !v.paused && !v.ended);
     ["play", "pause", "ended"].forEach(ev => v.addEventListener(ev, sync));
-    // Đổi tốc độ từ menu ⋮ của trình duyệt thì menu ⚙ cũng cập nhật theo
+    // Tốc độ đổi từ nơi khác (trình duyệt, tiện ích) thì menu ⚙ cũng cập nhật theo
     v.addEventListener("ratechange", drawSettings);
     // Bấm vào hình: phát/dừng. Bỏ qua thanh điều khiển của trình duyệt (khoảng 56px dưới cùng).
     // Firefox tự phát/dừng khi bấm vào video: ghi trạng thái lúc nhấn chuột để không đảo 2 lần.
     let before = true;
     v.addEventListener("pointerdown", () => { before = v.paused; });
     bindSurface(pl, () => { if (v.paused !== before) return; v.paused ? v.play().catch(() => {}) : v.pause(); },
-      e => !!e.target.closest(".vm,.nxo,.vset") || e.clientY > v.getBoundingClientRect().bottom - 56);
+      e => !!e.target.closest(".vm,.vol,.nxo,.vset") || e.clientY > v.getBoundingClientRect().bottom - 56);
     // Lưu mỗi 10 giây khi đang phát, khi dừng và khi xem hết
     v.addEventListener("timeupdate", () => { if (played && Math.abs(v.currentTime - last) >= 10) { last = v.currentTime; save(v.currentTime, v.duration); } });
     v.addEventListener("pause", () => { if (played && !v.ended) save(v.currentTime, v.duration); });

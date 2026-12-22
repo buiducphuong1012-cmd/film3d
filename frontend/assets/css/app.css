@@ -319,16 +319,26 @@ body.theater .pl>.art{opacity:.6}
 .pl{cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .pl .cb{cursor:default}
 .wtop .h{flex:1 1 150px}
-/* menu cài đặt trình phát + nút tua */
-.skb{position:relative}
-.skb .n{position:absolute;left:0;right:0;top:50%;transform:translateY(-38%);font-size:8px;font-weight:800;text-align:center;pointer-events:none}
+/* menu cài đặt trình phát */
 .pl .vset{position:absolute;top:60px;right:12px;z-index:7;width:min(300px,calc(100% - 24px));max-height:calc(100% - 80px);overflow:auto;background:#0b1215f2;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 10px 40px #000b;cursor:default;font-size:14px}
 .pl .vset h4{margin:4px 4px 8px;font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .pl .vset .opts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .pl .vset .opts button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px;cursor:pointer;font-size:13px}
 .pl .vset .opts button.on{background:var(--acc);color:var(--on);border-color:transparent;font-weight:700}
+/* Bước tua chỉ dùng với phím ← →: ẩn trên máy chỉ có cảm ứng */
+@media(hover:none) and (pointer:coarse){.pl .vset .kb{display:none}}
 .pl .vset .it{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 6px;border-radius:8px;cursor:pointer;text-align:left;color:inherit;font-size:14px}
 .pl .vset .it:hover{background:#ffffff12}
+/* âm lượng thanh dọc: phần gốc của trình duyệt vẫn giữ chỗ nhưng không hiện */
+.pl.vv video::-webkit-media-controls-volume-control-container{visibility:hidden;pointer-events:none}
+.pl .vol{position:absolute;right:48px;bottom:24px;z-index:5;width:48px;height:48px;cursor:default;transition:opacity .25s}
+.pl.playing:not(:hover) .vol:not(:focus-within),.pl.playing.idle .vol:not(:hover,:focus-within){opacity:0}
+.pl .vol button{width:48px;height:48px;border:0;border-radius:50%;background:none;color:#fff;display:grid;place-items:center;cursor:pointer}
+.pl .vol button:hover{background:#ffffff1f}
+.pl .vol .vp{position:absolute;left:4px;bottom:100%;width:40px;height:124px;padding:12px 0;border-radius:20px;background:#0b1215e6;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .15s}
+.pl .vol:hover .vp,.pl .vol:active .vp,.pl .vol:has(:focus-visible) .vp{opacity:1;pointer-events:auto}
+.pl .vol input{appearance:none;writing-mode:vertical-lr;direction:rtl;width:20px;height:100px;margin:0;background:linear-gradient(to top,var(--acc) var(--v,100%),#ffffff4d 0) center/4px 100% no-repeat;cursor:pointer}
+.pl .vol input::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:#fff}
 .pl .flash{position:absolute;top:50%;transform:translate(-50%,-50%);z-index:4;background:#000a;border-radius:40px;padding:10px 18px;font-weight:700;pointer-events:none;animation:fl .7s forwards}
 @keyframes fl{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
 
