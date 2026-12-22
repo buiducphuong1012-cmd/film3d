@@ -24,6 +24,14 @@ class ProgressIn(BaseModel):
     duration: float = Field(0, ge=0, le=24 * 3600)
 
 
+async def _shown(movie_ids: list[int]) -> set[tuple]:
+    """Các tập đang hiện trên web, dạng (movie_id, phần, tập). Tập admin tạm ẩn thì không có trong này."""
+    cur = db.get_db().movies.find({"id": {"$in": movie_ids}}, {"id": 1, "seasons.number": 1, "seasons.episodes.number": 1,
+                                                               "seasons.episodes.hidden": 1})
+    return {(m["id"], s["number"], e["number"]) async for m in cur for s in m.get("seasons") or []
+            for e in s.get("episodes") or [] if e.get("hidden") is not True}
+
+
 def _out(h: dict) -> dict:
     return {"season": h["season"], "episode": h["episode"], "position": round(h.get("position", 0)),
             "duration": round(h.get("duration", 0)), "updated_at": h["updated_at"].isoformat()}
@@ -31,9 +39,9 @@ def _out(h: dict) -> dict:
 
 @router.put("")
 async def save_progress(body: ProgressIn, user: dict = Depends(require_user)):
-    from .main import VISIBLE
+    from .main import visible_episode
     col = db.get_db().history
-    if not await db.get_db().movies.find_one({"id": body.movie_id, **VISIBLE}, {"_id": 1}):
+    if not await db.get_db().movies.find_one({"id": body.movie_id, **visible_episode(body.season, body.episode)}, {"_id": 1}):
         return {"ok": False}
     key = {"user_id": user["_id"], "movie_id": body.movie_id, "season": body.season, "episode": body.episode}
     await col.update_one(key, {"$set": {"position": body.position, "duration": body.duration,
@@ -49,24 +57,24 @@ async def save_progress(body: ProgressIn, user: dict = Depends(require_user)):
 async def recent(limit: int = Query(20, ge=1, le=100), user: dict = Depends(require_user)):
     """Phim xem gần nhất, mỗi phim một dòng (tập xem sau cùng), kèm thông tin phim để vẽ thẻ."""
     from .main import LIST_PROJECT, VISIBLE
-    cur = await db.get_db().history.aggregate([
-        {"$match": {"user_id": user["_id"]}},
-        {"$sort": {"updated_at": -1}},
-        {"$group": {"_id": "$movie_id", "h": {"$first": "$$ROOT"}}},
-        {"$sort": {"h.updated_at": -1}},
-        {"$limit": limit},
-    ])
-    rows = await cur.to_list()
-    ids = [r["_id"] for r in rows]
+    rows = await db.get_db().history.find({"user_id": user["_id"]}).sort("updated_at", -1).to_list()  # tối đa KEEP dòng
+    shown = await _shown(list({h["movie_id"] for h in rows}))
+    last: dict[int, dict] = {}  # movie_id -> tập đang hiện được xem sau cùng, phim xem gần nhất đứng đầu
+    for h in rows:
+        if (h["movie_id"], h["season"], h["episode"]) in shown:
+            last.setdefault(h["movie_id"], h)
+    ids = list(last)
     mc = await db.get_db().movies.aggregate([{"$match": {"id": {"$in": ids}, **VISIBLE}}, {"$project": LIST_PROJECT}])
     movies = {m["id"]: m for m in await mc.to_list()}
-    return {"items": [{**movies[r["_id"]], "last": _out(r["h"])} for r in rows if r["_id"] in movies]}
+    return {"items": [{**movies[i], "last": _out(last[i])} for i in ids if i in movies][:limit]}
 
 
 @router.get("/{movie_id}")
 async def movie_progress(movie_id: int, user: dict = Depends(require_user)):
-    """Vị trí đã xem của mọi tập trong 1 phim, tập xem gần nhất đứng đầu."""
-    items = [_out(h) async for h in db.get_db().history.find({"user_id": user["_id"], "movie_id": movie_id}).sort("updated_at", -1)]
+    """Vị trí đã xem của mọi tập đang hiện trong 1 phim, tập xem gần nhất đứng đầu."""
+    shown = await _shown([movie_id])
+    items = [_out(h) async for h in db.get_db().history.find({"user_id": user["_id"], "movie_id": movie_id}).sort("updated_at", -1)
+             if (movie_id, h["season"], h["episode"]) in shown]
     return {"items": items}
 
 

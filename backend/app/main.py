@@ -70,18 +70,28 @@ log = logging.getLogger("uvicorn.error")
 
 MovieType = Literal["bo", "le", "3d", "hh"]
 
+# Số tập đang hiện của từng phần, không đếm tập admin tạm ẩn (hidden = true)
+_SHOWN_COUNTS = {"$map": {"input": {"$ifNull": ["$seasons", []]}, "as": "s", "in": {"$size": {
+    "$filter": {"input": {"$ifNull": ["$$s.episodes", []]}, "as": "e", "cond": {"$ne": ["$$e.hidden", True]}}}}}}
 # Trường trả về cho danh sách (không kèm toàn bộ tập để nhẹ)
 LIST_PROJECT = {
     "_id": 0, "id": 1, "slug": 1, "title": 1, "origin_title": 1, "type": 1, "year": 1, "genres": 1,
     "quality": 1, "rating": 1, "description": 1, "poster_url": 1, "banner_url": 1, "status": 1,
     "views": 1, "likes": 1, "schedule_days": 1, "updated_at": 1, "next_season": 1, "style": 1,
-    "season_count": {"$size": {"$ifNull": ["$seasons", []]}},
-    "episode_total": {"$sum": {"$map": {"input": {"$ifNull": ["$seasons", []]}, "as": "s",
-                                         "in": {"$size": {"$ifNull": ["$$s.episodes", []]}}}}},
+    "season_count": {"$size": {"$filter": {"input": _SHOWN_COUNTS, "as": "n", "cond": {"$gt": ["$$n", 0]}}}},
+    "episode_total": {"$sum": _SHOWN_COUNTS},
 }
-# Phim chỉ hiện trên web khi đã có ít nhất 1 tập tải xong. Crawler chỉ ghi tập vào phim sau khi
+# Phim chỉ hiện trên web khi đã có ít nhất 1 tập tải xong và không bị ẩn. Crawler chỉ ghi tập vào phim sau khi
 # tải + đẩy lên HF xong, nên phim vừa tạo hoặc đang crawl tập đầu tiên sẽ chưa hiện.
-VISIBLE = {"seasons.episodes.0": {"$exists": True}}
+# Phim đang tạm ẩn (trang admin đặt hidden = true) cũng không hiện ở bất kỳ đâu.
+_SHOWN = {"hidden": {"$ne": True}}
+VISIBLE = {**_SHOWN, "seasons": {"$elemMatch": {"episodes": {"$elemMatch": _SHOWN}}}}
+
+
+def visible_episode(season: int, episode: int) -> dict:
+    """Như VISIBLE, nhưng đòi đúng tập này đang hiện."""
+    return {**_SHOWN, "seasons": {"$elemMatch": {"number": season, "episodes": {"$elemMatch": {"number": episode, **_SHOWN}}}}}
+
 
 SORTS = {"new": {"updated_at": -1, "id": -1}, "top": {"rating": -1, "id": -1}, "views": {"views": -1, "id": -1}}
 
@@ -129,7 +139,9 @@ async def schedule(day: int = Query(..., ge=0, le=6, description="0 = Thứ 2 ..
 def _clean(doc: dict | None) -> dict:
     if not doc:
         raise HTTPException(404, "Không tìm thấy phim")
-    doc["seasons"] = [s for s in doc.get("seasons", []) if s.get("episodes")]
+    for s in doc.get("seasons", []):
+        s["episodes"] = [e for e in s.get("episodes") or [] if e.get("hidden") is not True]
+    doc["seasons"] = [s for s in doc.get("seasons", []) if s["episodes"]]
     return doc
 
 
@@ -151,9 +163,12 @@ async def get_movie(movie_id: int):
 
 @app.post("/api/movies/{movie_id}/view")
 async def add_view(movie_id: int):
-    r = await db.get_db().movies.update_one({"id": movie_id}, {"$inc": {"views": 1}})
+    r = await db.get_db().movies.update_one({"id": movie_id, **VISIBLE}, {"$inc": {"views": 1}})
     if not r.matched_count:
         raise HTTPException(404, "Không tìm thấy phim")
+    # Đếm thêm theo ngày (giờ Việt Nam) cho dashboard của trang admin
+    await db.get_db().view_stats.update_one({"movie_id": movie_id, "date": datetime.now(VN).strftime("%Y-%m-%d")},
+                                            {"$inc": {"views": 1}}, upsert=True)
     return {"ok": True}
 
 
@@ -173,6 +188,8 @@ def _comment_out(c: dict) -> dict:
 
 @app.get("/api/movies/{movie_id}/comments")
 async def list_comments(movie_id: int, limit: int = Query(50, ge=1, le=200)):
+    if not await db.get_db().movies.find_one({"id": movie_id, **VISIBLE}, {"_id": 1}):
+        raise HTTPException(404, "Không tìm thấy phim")
     cursor = db.get_db().comments.find({"movie_id": movie_id}).sort("created_at", -1).limit(limit)
     items = [_comment_out(c) async for c in cursor]
     return {"items": items, "total": await db.get_db().comments.count_documents({"movie_id": movie_id})}

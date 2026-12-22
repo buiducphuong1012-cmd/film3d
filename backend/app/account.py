@@ -70,6 +70,8 @@ async def login(body: LoginIn, request: Request, resp: Response):
     if not u or not verify_password(body.password, u["password_hash"]):
         add_fail(key)
         raise HTTPException(401, "Sai email hoặc mật khẩu")
+    if u.get("blocked"):  # kiểm tra sau mật khẩu, để người lạ không dò được tài khoản nào bị chặn
+        raise HTTPException(403, "Tài khoản này đã bị chặn")
     set_session(resp, u)
     return user_out(u)
 
@@ -80,9 +82,21 @@ async def logout(resp: Response):
     return {"ok": True}
 
 
+async def _my_notifications(user: dict) -> dict:
+    """Điều kiện lọc thông báo của người dùng, bỏ thông báo của phim hoặc tập đang tạm ẩn (hiện lại thì thấy lại)."""
+    movies = db.get_db().movies
+    q = {"user_id": user["_id"], "movie_id": {"$nin": await movies.distinct("id", {"hidden": True})}}
+    cur = await movies.aggregate([
+        {"$match": {"seasons.episodes.hidden": True}}, {"$unwind": "$seasons"}, {"$unwind": "$seasons.episodes"},
+        {"$match": {"seasons.episodes.hidden": True}},
+        {"$project": {"_id": 0, "movie_id": "$id", "season": "$seasons.number", "episode": "$seasons.episodes.number"}}])
+    episodes = await cur.to_list()
+    return {**q, "$nor": episodes} if episodes else q
+
+
 @router.get("/me")
 async def me(user: dict = Depends(require_user)):
-    unread = await db.get_db().notifications.count_documents({"user_id": user["_id"], "read": False})
+    unread = await db.get_db().notifications.count_documents({**await _my_notifications(user), "read": False})
     return {**user_out(user), "unread": unread}
 
 
@@ -150,12 +164,12 @@ async def get_list(name: ListName, user: dict = Depends(require_user)):
 @router.get("/me/notifications/list")
 async def notifications(limit: int = Query(30, ge=1, le=100), user: dict = Depends(require_user)):
     col = db.get_db().notifications
-    items = []
-    async for n in col.find({"user_id": user["_id"]}).sort("created_at", -1).limit(limit):
+    items, mine = [], await _my_notifications(user)
+    async for n in col.find(mine).sort("created_at", -1).limit(limit):
         items.append({"id": str(n["_id"]), "movie_id": n["movie_id"], "movie_slug": n.get("movie_slug", ""),
                       "movie_title": n.get("movie_title", ""), "season": n.get("season"), "episode": n.get("episode"),
                       "text": n.get("text", ""), "read": n.get("read", False), "created_at": n["created_at"].isoformat()})
-    unread = await col.count_documents({"user_id": user["_id"], "read": False})
+    unread = await col.count_documents({**mine, "read": False})
     return {"items": items, "unread": unread}
 
 

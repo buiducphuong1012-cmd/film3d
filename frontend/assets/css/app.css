@@ -306,12 +306,23 @@ body.theater .pl>.art{opacity:.6}
 .pl:fullscreen{max-width:none;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;margin:0}
 .pl video{display:block}
 /* tự chuyển tập */
+/* công tắc Tự chuyển tập: trên video (.vm), trong khung cuối tập (.nxo), dưới tên tập (.acts) */
+.aut{display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:inherit}
+.aut i{position:relative;flex:none;width:32px;height:18px;border-radius:9px;background:#ffffff40;transition:background .2s}
+.aut i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
+.aut[aria-checked=true] i{background:var(--acc)}
+.aut[aria-checked=true] i::after{transform:translateX(14px)}
+.pl .vm .aut{display:flex;width:auto;padding:0 12px;font-size:13px;font-weight:600}
+.pl .nxo .aut{position:absolute;top:10px;right:14px;padding:4px 0;border:0;background:none;font-size:12px}
 .pl .nxo{position:absolute;right:16px;bottom:76px;z-index:6;width:min(320px,calc(100% - 32px));background:#0b1215ee;border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 10px 40px #000a;cursor:default}
 .pl .nxo small{color:var(--mute);font-size:12px}
 .pl .nxo b{display:block;font-size:16px;margin:2px 0 6px}
 .pl .nxo .cd{font-size:13px;color:#d7e0e1;margin-bottom:10px}
 .pl .nxo .cd span{color:var(--acc);font-weight:700}
 .pl .nxo .nb{display:flex;gap:8px}
+@media(max-width:600px){.pl .nxo{right:8px;bottom:56px;padding:10px 12px;width:min(300px,calc(100% - 16px));background:#0b1215}.pl .nxo .cd{margin-bottom:6px}.pl .nxo .aut{top:6px;right:12px}}
+@media(max-width:400px){.pl .nxo{bottom:8px}}
+@media(max-width:360px){.pl .vm .aut span{display:none}}
 /* Chạm trên điện thoại: bỏ lớp màu xanh của trình duyệt phủ cả khung phim, và không bôi đen khi chạm nhanh nhiều lần */
 .pl{cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .pl .cb{cursor:default}
@@ -326,6 +337,9 @@ body.theater .pl>.art{opacity:.6}
 @media(hover:none) and (pointer:coarse){.pl .vset .kb{display:none}}
 .pl .vset .it{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 6px;border-radius:8px;cursor:pointer;text-align:left;color:inherit;font-size:14px}
 .pl .vset .it:hover{background:#ffffff12}
+/* ẩn nút ⋮ (rộng 48px, ngoài cùng bên phải) của trình duyệt: nới thanh điều khiển cho nút đó ra ngoài khung, thanh thời gian giữ nguyên bề rộng (trừ 48px và 2 x 16px đệm) */
+.pl.noov video::-webkit-media-controls-panel{margin-right:-48px}
+.pl.noov video::-webkit-media-controls-timeline{width:calc(100% - 80px)}
 /* âm lượng thanh dọc: phần gốc của trình duyệt vẫn giữ chỗ nhưng không hiện */
 .pl.vv video::-webkit-media-controls-volume-control-container{visibility:hidden;pointer-events:none}
 .pl .vol{position:absolute;right:48px;bottom:24px;z-index:5;width:48px;height:48px;cursor:default;transition:opacity .25s}

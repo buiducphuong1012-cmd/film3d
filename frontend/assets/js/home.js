@@ -5,7 +5,7 @@
 
   const heroHTML = () => {
     const m = feat[slide];
-    return `<div class="art">${art(m,1600,700,false)}</div><div class="wrap"><div class="tags"><span class="tag hot">${esc(m.q)}</span><span class="tag">${G[m.k]||""}</span><span class="tag">${m.y}</span><span class="star">★ ${m.r}</span></div><h1>${esc(m.t)}</h1><p class="en">${esc(m.en)}</p><p class="desc">${esc(m.d)}</p><div class="btns"><a class="btn p" href="${W(m,1,1)}"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 2l11 6-11 6z" fill="currentColor"/></svg>Xem ngay</a><a class="btn s" href="${D(m)}">Chi tiết</a></div><div class="dots">${feat.map((_,i)=>`<button data-s="${i}" class="${i===slide?"on":""}" aria-label="Phim nổi bật ${i+1}"></button>`).join("")}</div></div>`;
+    return `<div class="art">${art(m,1600,700,false)}</div><div class="wrap"><div class="tags"><span class="tag hot">${esc(m.q)}</span><span class="tag">${G[m.k]||""}</span><span class="tag">${m.y}</span><span class="star">★ ${m.r}</span></div><h1>${esc(m.t)}</h1><p class="en">${esc(m.en)}</p><p class="desc">${esc(m.d)}</p><div class="btns"><a class="btn p" href="${W(m)}"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 2l11 6-11 6z" fill="currentColor"/></svg>Xem ngay</a><a class="btn s" href="${D(m)}">Chi tiết</a></div><div class="dots">${feat.map((_,i)=>`<button data-s="${i}" class="${i===slide?"on":""}" aria-label="Phim nổi bật ${i+1}"></button>`).join("")}</div></div>`;
   };
   const setSlide = i => { slide = i; const h = $("hero"); if (h) h.innerHTML = heroHTML(); };
   const drawSched = async () => {

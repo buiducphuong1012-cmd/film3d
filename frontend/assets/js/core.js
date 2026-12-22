@@ -12,7 +12,7 @@ const $ = id => document.getElementById(id);
 
 /* ---------- Đường dẫn ---------- */
 const D = m => `/phim/${encodeURIComponent(m.slug)}`;
-const W = (m,s,e) => `/xem/${encodeURIComponent(m.slug)}/phan-${s}/tap-${e}`;
+const W = (m,s,e) => `/xem/${encodeURIComponent(m.slug)}${s ? `/phan-${s}/tap-${e}` : ""}`; // không có s, e: mở tập đầu tiên đang có
 const L = k => k === "trang-chu" ? "/" : "/" + k;
 const SEARCH = (q,extra="") => `/tim-kiem?q=${encodeURIComponent(q)}${extra}`;
 
@@ -171,7 +171,9 @@ function art(m,w,h,label){
 const card=m=>`<a class="card" href="${D(m)}"><div class="poster">${art(m,200,300,true)}<span class="badge">${esc(m.q)}</span>${m.ep?`<span class="ep">${m.api?m.ep+" tập":`Tập ${Math.max(1,m.ep-(m.id%3))}/${m.ep}`}</span>`:""}<span class="sub">${m.id%2?"Vietsub":"Thuyết minh"}</span></div><h3>${esc(m.t)}</h3><small>${m.y} · <span class="star">★ ${m.r}</span></small></a>`;
 const row=(title,list,more)=>`<section class="row wrap"><div class="head"><h2>${title}</h2>${more?`<a href="${L(more)}">Xem tất cả ›</a>`:""}</div><div class="grid">${list.map(card).join("")}</div></section>`;
 
-/* ---------- Phần / tập ---------- */
+/* ---------- Phần / tập ----------
+   s trong các hàm dưới là vị trí của phần trong danh sách (từ 1). Số phần thật (crawler/admin đặt, có thể là 1, 3...) lấy bằng sNum. */
+const sNum=(m,s)=>m.S?.[s-1]?.n??s;
 const nS=m=>m.S?Math.max(1,m.S.length):m.api?Math.max(1,m.sc||1):m.ep?1+(m.id%3):1;
 const nE=(m,s)=>m.S?Math.max(1,m.S[s-1]?.eps.length||0):m.api?1:m.ep?4+((m.id+s)%5):1;
 const totalE=m=>Array.from({length:nS(m)},(_,i)=>nE(m,i+1)).reduce((a,b)=>a+b,0);
@@ -180,7 +182,7 @@ const day0=(m,s)=>m.S?(m.S[s-1]?.date||"").split("-").reverse().join("/"):`${pad
 const fmt=n=>n>=1e6?(n/1e6).toFixed(1).replace(".",",")+" triệu":n>=1e3?(n/1e3).toFixed(1).replace(".",",")+"K":String(n);
 const views=m=>m.v??m.id*937%5000+400,likes=m=>m.l??m.id*83117%1900000+12000;
 const epName=(m,s,e)=>m.ep?`Phần ${s} · Tập ${e}`:"Phần 1 · FULL";
-const thumb=(m,s,e,cur)=>`<div class="thumb">${art(m,320,180,false)}<span class="l">SS${s}</span><span class="d">${dur(m,s,e)}</span>${cur?`<span class="pl0">${I.play}</span>`:""}</div>`;
+const thumb=(m,s,e,cur)=>`<div class="thumb">${art(m,320,180,false)}<span class="l">SS${sNum(m,s)}</span><span class="d">${dur(m,s,e)}</span>${cur?`<span class="pl0">${I.play}</span>`:""}</div>`;
 const ago=t=>{const d=new Date(t),x=(Date.now()-d)/1000;return x<60?"vừa xong":x<3600?Math.floor(x/60)+" phút trước":x<86400?Math.floor(x/3600)+" giờ trước":x<604800?Math.floor(x/86400)+" ngày trước":d.toLocaleDateString("vi-VN")};
 
 /* ---------- Bình luận ---------- */
@@ -398,5 +400,5 @@ P3.start = async (active, page) => {
   syncMe();
 };
 Object.assign(P3, {G,CATS,esc,norm,slugify,pad,$,D,W,L,SEARCH,I,toast,setMain,msg,fromApi,api,movies,movieBySlug,schedule,art,card,row,
-  nS,nE,totalE,dur,day0,fmt,views,likes,epName,thumb,ago,comments,loadComments,ub,nItem,skCards,skBox,tfmt,progBar,saveProgress,movieProgress,recentHistory,contCard,openAuth,drawAuth,TYPES,
+  nS,nE,sNum,totalE,dur,day0,fmt,views,likes,epName,thumb,ago,comments,loadComments,ub,nItem,skCards,skBox,tfmt,progBar,saveProgress,movieProgress,recentHistory,contCard,openAuth,drawAuth,TYPES,
   get APIMODE(){return APIMODE}, get ME(){return ME}, set ME(v){ME=v}});

@@ -87,7 +87,9 @@ async def current_user(request: Request) -> dict | None:
         user = await db.get_db().users.find_one({"_id": ObjectId(data["u"])})
     except (InvalidId, KeyError):
         return None
-    if not user or hashlib.sha256(user["password_hash"].encode()).hexdigest()[:8] != data.get("pv"):
+    if not user or user.get("blocked"):  # admin chặn: phiên đang mở cũng hết hiệu lực
+        return None
+    if hashlib.sha256(user["password_hash"].encode()).hexdigest()[:8] != data.get("pv"):
         return None
     return user
 
