@@ -13,7 +13,7 @@
       <form action="/tim-kiem" method="get" role="search"><input name="q" value="${esc(q)}" placeholder="Nhập tên phim, tên gốc hoặc thể loại..." aria-label="Tên phim" maxlength="100" autofocus>${type ? `<input type="hidden" name="loai" value="${esc(type)}">` : ""}<button class="btn p">Tìm</button></form>
       <div class="chips">${TYPE_TABS.map(([k, l]) => `<a class="chip ${k === type ? "on" : ""}" href="${url({loai: k, trang: ""})}">${l}</a>`).join("")}</div></section>`;
     if (!q) return setMain(head + '<p class="wrap muted">Gõ tên phim rồi bấm Tìm. Không cần gõ dấu, ví dụ "mua ha da lat".</p>');
-    setMain(head + '<p class="wrap empty">Đang tìm...</p>');
+    setMain(head + skBox(`<div class="wrap">${skCards()}</div>`));
     const {items, total} = await movies({q, type, limit: LIMIT, page: pg});
     const pages = Math.ceil(total / LIMIT);
     setMain(head + (items.length

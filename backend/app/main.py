@@ -3,15 +3,20 @@
 Chạy:  uvicorn app.main:app --reload --port 3000   (trong thư mục backend)
 Trang web được phục vụ ở http://localhost:3000, API ở /api/...
 """
+import asyncio
+import json
+import logging
 import re
 from contextlib import asynccontextmanager
 from pathlib import Path
-from datetime import datetime, timezone
-from typing import Literal
+from datetime import datetime, timedelta, timezone
+from typing import Literal, get_args
+from urllib.parse import urlencode
 
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -38,6 +43,8 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["*"],
 )
+
+log = logging.getLogger("uvicorn.error")
 
 MovieType = Literal["bo", "le", "3d", "hh"]
 
@@ -165,6 +172,75 @@ app.include_router(history_router)  # trước account_router (xem history.py)
 app.include_router(account_router)
 app.include_router(reports_router)
 
+# ---------- Dữ liệu nhúng sẵn vào trang ----------
+# Trang HTML trả về kèm luôn dữ liệu phim để JS vẽ ngay, không phải hiện khung chờ rồi mới gọi API.
+# Chỉ nhúng dữ liệu công khai, KHÔNG nhúng gì của người dùng (tài khoản, lịch sử xem...).
+# Khoá trong boot phải khớp với listKey/movieKey/dayKey trong core.js; lệch khoá thì JS tự gọi API như thường.
+BOOT_MARK = "<!--P3_BOOT-->"
+BOOT_TIMEOUT = 2.5  # giây; DB chậm hơn thì trả trang trước, JS tự gọi API sau
+VN = timezone(timedelta(hours=7))
+CATEGORY_TYPES = {"/phim-moi": None, "/phim-bo": "bo", "/phim-le": "le", "/phim-3d": "3d", "/hoat-hinh": "hh"}
+
+
+async def _boot_list(boot: dict, **opts):
+    opts = {k: v for k, v in opts.items() if v}
+    args = {"type": None, "q": None, "genre": None, "sort": "new", "page": 1, "limit": 24, **opts}
+    boot["list:" + urlencode(sorted(opts.items()))] = await list_movies(**args)
+
+
+async def _boot_movie(boot: dict, slug: str) -> dict | None:
+    try:
+        movie = await get_movie_by_slug(slug)
+    except HTTPException:
+        movie = None  # JS hiện "Không tìm thấy phim"
+    boot[f"movie:{slug}"] = movie
+    return movie
+
+
+async def _boot_day(boot: dict, day: int):
+    boot[f"day:{day}"] = await schedule(day)
+
+
+async def _fill_boot(boot: dict, name: str, request: Request):
+    path, query = request.url.path.rstrip("/"), request.query_params
+    page = query.get("trang", "1")
+    page = min(int(page), 10_000) if re.fullmatch(r"[1-9][0-9]{0,8}", page) else 1
+    if name == "index.html":
+        await asyncio.gather(_boot_list(boot, limit=200), _boot_day(boot, datetime.now(VN).weekday()))
+    elif name == "phim.html":
+        movie = await _boot_movie(boot, request.path_params["slug"])
+        if movie:
+            await _boot_list(boot, type=movie["type"], limit=7)
+    elif name == "xem.html":
+        await _boot_movie(boot, request.path_params["rest"].split("/")[0])
+    elif name == "danh-muc.html" and path == "/lich-chieu":
+        await asyncio.gather(*(_boot_day(boot, d) for d in range(7)))
+    elif name == "danh-muc.html":
+        await _boot_list(boot, type=CATEGORY_TYPES[path], sort="new", limit=24, page=page)
+    elif name == "tim-kiem.html":
+        q, kind = query.get("q", "").strip()[:100], query.get("loai", "")
+        if q and (not kind or kind in get_args(MovieType)):
+            await _boot_list(boot, q=q, type=kind, limit=24, page=page)
+
+
+async def _boot_script(name: str, request: Request) -> str:
+    boot: dict = {}
+    try:
+        await asyncio.wait_for(_fill_boot(boot, name, request), BOOT_TIMEOUT)
+    except Exception as e:  # DB lỗi/chậm: vẫn trả trang với phần đã lấy được
+        log.warning("Không nhúng đủ dữ liệu cho %s: %r", name, e)
+    if not boot:
+        return ""
+    try:
+        data = json.dumps(jsonable_encoder(boot), ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    except ValueError as e:
+        log.warning("Dữ liệu nhúng cho %s không hợp lệ: %r", name, e)
+        return ""
+    # Tên/mô tả phim có thể chứa "</script>" hay "<!--": đổi sang mã \u để không thoát được ra khỏi thẻ script
+    data = data.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    return f'<script id="p3-boot" type="application/json">{data}</script>'
+
+
 # Phục vụ giao diện (đặt sau cùng để không đè lên /api). Mỗi kiểu đường dẫn có một trang HTML riêng.
 if settings.frontend_dir and Path(settings.frontend_dir).is_dir():
     FRONT = Path(settings.frontend_dir)
@@ -179,8 +255,9 @@ if settings.frontend_dir and Path(settings.frontend_dir).is_dir():
     def _page(name: str):
         path = FRONT / name
 
-        async def serve():
-            return FileResponse(path, headers={"Cache-Control": "no-cache"})
+        async def serve(request: Request):
+            html = path.read_text(encoding="utf-8").replace(BOOT_MARK, await _boot_script(name, request), 1)
+            return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
         return serve
 
     for _name, _paths in PAGES.items():

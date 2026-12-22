@@ -45,6 +45,9 @@ const I={
  search:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg>'
 };
 
+// Trình duyệt này lần trước có đăng nhập không (chỉ để khỏi nháy nút "Đăng nhập" trong lúc chờ /api/me)
+const maybeIn = () => { try { return localStorage.getItem("p3_in") === "1"; } catch (_) { return false; } };
+
 /* ---------- Đầu trang, chân trang, hộp đăng nhập (vẽ một lần cho mọi trang) ---------- */
 function drawShell(active){
   const q = new URLSearchParams(location.search).get("q") || "";
@@ -54,7 +57,7 @@ function drawShell(active){
     <a class="logo" href="/">Phim<b>3D</b></a>
     <nav id="nav"><a href="/" class="${active==="trang-chu"?"on":""}">Trang chủ</a>${CATS.map(([k,l])=>`<a href="${L(k)}" class="${active===k?"on":""}">${l}</a>`).join("")}</nav>
     <form class="search" action="/tim-kiem" method="get" role="search">${I.search}<input id="q" name="q" type="search" value="${esc(q)}" placeholder="Tìm tên phim..." aria-label="Tìm phim" maxlength="100"></form>
-    <div id="authbox"><button class="btn c sm" id="login">Đăng nhập</button></div>
+    <div id="authbox">${maybeIn()?'<span class="sk sk-av"></span>':'<button class="btn c sm" id="login">Đăng nhập</button>'}</div>
   </div>
 </header>
 <div id="toast" role="status"></div>
@@ -85,6 +88,9 @@ let tt;
 function toast(x){ const el=$("toast"); el.textContent=x; el.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove("show"),2200); }
 const app = () => $("app");
 const setMain = html => { app().innerHTML = html; };
+/* Khung chờ (skeleton), chỉ hiện khi dữ liệu chưa có sẵn trong trang */
+const skCards = (n=12) => `<div class="grid">${'<div><div class="sk sk-p"></div><div class="sk sk-l"></div></div>'.repeat(n)}</div>`;
+const skBox = html => `<div class="skw" role="status" aria-label="Đang tải">${html}</div>`;
 const msg = text => setMain(`<p class="wrap empty">${text}</p>`);
 
 /* ---------- Dữ liệu ---------- */
@@ -104,13 +110,20 @@ async function api(url,opt={}){
   if(!r.ok){const d=j.detail;const e=new Error(Array.isArray(d)?d.map(x=>String(x.msg).replace(/^Value error, /,"")).join("; "):d||"Có lỗi xảy ra");e.status=r.status;throw e}
   return j;
 }
+// Dữ liệu công khai server nhúng sẵn trong trang (xem _fill_boot trong main.py). null = không có, gọi API như thường.
+// Mỗi phần chỉ dùng một lần: lần vẽ lại sau đó lấy dữ liệu mới từ API.
+const BOOT = (() => { try { return JSON.parse($("p3-boot").textContent); } catch (_) { return null; } })();
+const hasBoot = k => !!BOOT && Object.hasOwn(BOOT, k);
+const takeBoot = k => { const v = BOOT[k]; delete BOOT[k]; return v; };
+const listKey = p => { const s = new URLSearchParams(p); s.sort(); return "list:" + s; };
+const movieKey = slug => "movie:" + slug, dayKey = d => "day:" + d;
 const SAMPLE = () => window.P3_SAMPLE || [];
 const TYPES = {"phim-bo":"bo","phim-le":"le","phim-3d":"3d","hoat-hinh":"hh"};
 /** Danh sách phim. opts: {type, q, genre, sort: new|top|views, limit, page} */
 async function movies(opts={}){
   if(APIMODE){
     const p = new URLSearchParams(Object.entries(opts).filter(([,v])=>v!==undefined&&v!==""&&v!==null));
-    const j = await api(`/api/movies?${p}`);
+    const k = listKey(p), j = hasBoot(k) ? takeBoot(k) : await api(`/api/movies?${p}`);
     return {items:j.items.map(fromApi), total:j.total};
   }
   let a = SAMPLE();
@@ -124,6 +137,8 @@ async function movies(opts={}){
 /** Một phim theo slug (kèm danh sách phần/tập). null nếu không có. */
 async function movieBySlug(slug){
   if(APIMODE){
+    const k = movieKey(slug);
+    if(hasBoot(k)){ const d = takeBoot(k); return d && fromApi(d); }
     const r = await fetch(`/api/movies/slug/${encodeURIComponent(slug)}`);
     if(r.status===404) return null;
     if(!r.ok) throw new Error("Không tải được phim");
@@ -132,7 +147,7 @@ async function movieBySlug(slug){
   return SAMPLE().find(m=>m.slug===slug) || null;
 }
 async function schedule(day){
-  if(APIMODE) return (await api(`/api/schedule?day=${day}`)).items.map(fromApi);
+  if(APIMODE){ const k = dayKey(day); return (hasBoot(k) ? takeBoot(k) : await api(`/api/schedule?day=${day}`)).items.map(fromApi); }
   const M=SAMPLE(),a=M.filter(m=>m.ep&&m.id%7===day||m.k==="3d"&&m.id%7===(day+3)%7);
   return a.length?a:M.filter(m=>m.ep).slice(day,day+3);
 }
@@ -178,7 +193,8 @@ const CM=[
 ];
 const cmHTML=(c,i)=>`<div class="cm"><span class="av" style="background:${c.a?"#d8325a":AVC[i%AVC.length]}">${esc(c.n[0])}</span><div><header><b>${esc(c.n)}</b>${c.a?'<span class="chip r chip s">QUẢN TRỊ</span>':""}${c.v?`<span class="chip y chip s">${c.v}</span>`:""}<span>${c.t}</span></header><p>${esc(c.x)}</p><button class="lk" data-like="${c.lk||0}">👍 Thích${c.lk?" · "+c.lk:""}</button>${c.r?`<div class="rep">${c.r.map((x,j)=>cmHTML(x,i+j+1)).join("")}</div>`:""}</div></div>`;
 const commentsDemo=(sample)=>`<div class="sec"><h2>${I.chat}Bình luận ${sample?`<span class="c">· ${CM.length+3}</span>`:""}</h2><div class="lg">Đăng nhập để bình luận và trả lời người xem khác.<button class="btn c sm" data-t="Đăng nhập sẽ hoạt động khi nối với máy chủ.">${I.login}Đăng nhập</button></div>${sample?CM.map(cmHTML).join("")+'<p class="note" style="margin-top:16px">Bình luận ở trên là dữ liệu mẫu.</p>':'<p class="muted" style="text-align:center;font-size:14px;margin-top:22px">Chưa có bình luận nào. Hãy là người đầu tiên!</p>'}</div>`;
-const comments=(sample)=>APIMODE?`<div class="sec"><h2>${I.chat}Bình luận <span class="c" id="ccount"></span></h2><form id="cf" class="cf">${ME?`<input id="cn" type="hidden" value="${esc(ME.name)}"><p class="muted" style="margin:0;font-size:14px">Bình luận với tên <b>${esc(ME.name)}</b></p>`:`<input id="cn" maxlength="40" placeholder="Tên của bạn (hoặc đăng nhập)" required aria-label="Tên">`}<textarea id="cc" maxlength="1000" placeholder="Viết bình luận..." required aria-label="Nội dung bình luận"></textarea><button class="btn c sm">Gửi bình luận</button></form><div id="clist"></div></div>`:commentsDemo(sample);
+const cmWho=()=>ME?`<input id="cn" type="hidden" value="${esc(ME.name)}"><p class="muted" style="margin:0;font-size:14px">Bình luận với tên <b>${esc(ME.name)}</b></p>`:`<input id="cn" maxlength="40" placeholder="Tên của bạn (hoặc đăng nhập)" required aria-label="Tên">`;
+const comments=(sample)=>APIMODE?`<div class="sec"><h2>${I.chat}Bình luận <span class="c" id="ccount"></span></h2><form id="cf" class="cf"><div id="cwho">${cmWho()}</div><textarea id="cc" maxlength="1000" placeholder="Viết bình luận..." required aria-label="Nội dung bình luận"></textarea><button class="btn c sm">Gửi bình luận</button></form><div id="clist"></div></div>`:commentsDemo(sample);
 // Trang chi tiết / xem phim gán P3.cmt = {id, season, episode} để form bình luận biết gửi vào đâu
 function loadComments(){
   const box=$("clist"),c=P3.cmt;if(!box||!c)return;
@@ -189,7 +205,7 @@ function loadComments(){
 }
 
 /* ---------- Tài khoản người xem ---------- */
-let ME=null;
+let ME=null, meReady=Promise.resolve(); // meReady: xong khi đã biết người xem có đăng nhập hay không
 const UL={saved:["Lưu phim","Đã lưu",I.book],liked:["Thích","Đã thích",I.heart],follows:["Nhận thông báo","Đang nhận thông báo",I.bell]};
 const ub=(k,m)=>{const on=!!ME?.[k]?.includes(m.id);return `<button class="btn o sm ${on?"on":""}" data-ul="${k}" data-mid="${m.id}">${UL[k][2]}<span>${UL[k][on?1:0]}</span></button>`};
 async function loadMe(){
@@ -197,8 +213,15 @@ async function loadMe(){
   try{const r=await fetch("/api/me");ME=r.ok?await r.json():null}catch(_){ME=null}
   drawAuth();
 }
+// Trang được vẽ trước khi biết người xem là ai: cập nhật nút Lưu/Thích và form bình luận tại chỗ, không vẽ lại cả trang
+function syncMe(){
+  if(!ME)return;
+  document.querySelectorAll("[data-ul]").forEach(b=>{const k=b.dataset.ul,on=ME[k].includes(+b.dataset.mid);b.classList.toggle("on",on);b.querySelector("span").textContent=UL[k][on?1:0]});
+  const w=$("cwho");if(w)w.innerHTML=cmWho();
+}
 function drawAuth(){
   const box=$("authbox");
+  try{ME?localStorage.setItem("p3_in","1"):localStorage.removeItem("p3_in")}catch(_){}
   if(!ME){box.innerHTML='<button class="btn c sm" id="login">Đăng nhập</button>';return}
   const dd=$("dd");if(dd&&!dd.hidden)return; // đang mở menu thì không vẽ lại
   box.innerHTML=`<button class="ib bell" id="bell" aria-label="Thông báo">${I.bell}${ME.unread?`<span class="bd">${ME.unread>9?"9+":ME.unread}</span>`:""}</button><button class="me" id="mebtn" aria-label="Tài khoản">${esc((ME.name||"?")[0].toUpperCase())}</button><div class="dd" id="dd" hidden></div>`;
@@ -345,10 +368,12 @@ function saveProgress(movieId,season,episode,position,duration,keepalive){
     body:JSON.stringify({movie_id:movieId,season,episode,position:Math.round(position),duration:Math.round(duration||0)})}).catch(()=>{});
 }
 async function movieProgress(movieId){
+  await meReady;
   if(!APIMODE||!ME)return [];
   try{return (await api(`/api/me/history/${movieId}`)).items}catch(_){return []}
 }
 async function recentHistory(limit=12){
+  await meReady;
   if(!APIMODE||!ME)return [];
   try{return (await api(`/api/me/history?limit=${limit}`)).items.map(d=>({m:fromApi(d),h:d.last}))}catch(_){return []}
 }
@@ -361,13 +386,17 @@ P3.start = async (active, page) => {
   drawShell(active);
   bindShell();
   P3.page = async () => { try { await page(); } catch (e) { console.error(e); msg("Không tải được dữ liệu. Kiểm tra lại máy chủ."); } };
-  try {
+  if (BOOT) APIMODE = true; // có dữ liệu nhúng nghĩa là backend và database đang chạy
+  else try {
     const r = await fetch("/api/health");
     APIMODE = r.ok && (r.headers.get("content-type")||"").includes("json");
   } catch (_) { APIMODE = false; }
-  if (APIMODE) await loadMe();
+  // Vẽ nội dung phim ngay, không chờ thông tin đăng nhập
+  if (APIMODE) meReady = loadMe(); else drawAuth();
   await P3.page();
+  await meReady;
+  syncMe();
 };
 Object.assign(P3, {G,CATS,esc,norm,slugify,pad,$,D,W,L,SEARCH,I,toast,setMain,msg,fromApi,api,movies,movieBySlug,schedule,art,card,row,
-  nS,nE,totalE,dur,day0,fmt,views,likes,epName,thumb,ago,comments,loadComments,ub,nItem,tfmt,progBar,saveProgress,movieProgress,recentHistory,contCard,openAuth,drawAuth,TYPES,
+  nS,nE,totalE,dur,day0,fmt,views,likes,epName,thumb,ago,comments,loadComments,ub,nItem,skCards,skBox,tfmt,progBar,saveProgress,movieProgress,recentHistory,contCard,openAuth,drawAuth,TYPES,
   get APIMODE(){return APIMODE}, get ME(){return ME}, set ME(v){ME=v}});

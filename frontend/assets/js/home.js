@@ -11,7 +11,7 @@
   const drawSched = async () => {
     const box = $("sched");
     const a = await schedule(day).catch(() => []);
-    box.innerHTML = a.length ? a.map(card).join("") : `<p class="empty">Không có phim chiếu ngày này.</p>`;
+    box.innerHTML = a.length ? `<div class="grid">${a.map(card).join("")}</div>` : `<p class="empty">Không có phim chiếu ngày này.</p>`;
   };
 
   // Hàng "Xem tiếp" cho người đã đăng nhập và đã xem dở phim
@@ -34,7 +34,7 @@
     setMain(`<section class="hero" id="hero">${heroHTML()}</section>
     <div id="cont"></div>
     <section class="row wrap"><div class="head"><h2>Top xem nhiều</h2></div><div class="strip">${top.map((m,i)=>`<a class="wide" href="${D(m)}">${art(m,480,270,false)}<span class="rank">${i+1}</span><div><h3>${esc(m.t)}</h3><small>${G[m.k]||""} · ★ ${m.r}</small></div></a>`).join("")}</div></section>
-    <section class="row wrap"><div class="head"><h2>Lịch chiếu trong tuần</h2><a href="/lich-chieu">Xem cả tuần ›</a></div><div class="days" id="days">${DAYS.map((d,i)=>`<button data-d="${i}" class="${i===day?"on":""}">${d}</button>`).join("")}</div><div class="grid" id="sched"></div></section>
+    <section class="row wrap"><div class="head"><h2>Lịch chiếu trong tuần</h2><a href="/lich-chieu">Xem cả tuần ›</a></div><div class="days" id="days">${DAYS.map((d,i)=>`<button data-d="${i}" class="${i===day?"on":""}">${d}</button>`).join("")}</div><div id="sched">${skCards(6)}</div></section>
     ${row("Phim mới cập nhật", newest.slice(0,12), "phim-moi")}
     ${byType("bo").length ? row("Phim bộ", byType("bo"), "phim-bo") : ""}
     ${byType("le").length ? row("Phim lẻ", byType("le"), "phim-le") : ""}

@@ -32,8 +32,8 @@
     // Đã xem dở: thêm nút "Xem tiếp" lên đầu
     movieProgress(m.id).then(items => {
       const h = items[0], acts = document.querySelector(".dt .acts");
-      if (!h || !acts) return;
-      acts.insertAdjacentHTML("afterbegin", `<a class="btn p" href="${W(m,h.season,h.episode)}">${I.play}Xem tiếp <small>${m.ep?`Phần ${h.season} · Tập ${h.episode} · `:""}${tfmt(h.position)}</small></a>`);
+      if (!h || !acts || $("resume")) return;
+      acts.insertAdjacentHTML("afterbegin", `<a class="btn p" id="resume" href="${W(m,h.season,h.episode)}">${I.play}Xem tiếp <small>${m.ep?`Phần ${h.season} · Tập ${h.episode} · `:""}${tfmt(h.position)}</small></a>`);
     });
   }
 

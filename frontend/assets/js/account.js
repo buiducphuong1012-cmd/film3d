@@ -9,22 +9,23 @@
     document.title = (tab ? tab[1] : "Tài khoản") + " · Phim3D";
     if (!tab) return msg("Không tìm thấy trang.");
     if (!APIMODE) return msg("Tài khoản chỉ dùng được khi chạy web qua backend.");
+    await meReady;
     if (!ME) return setMain('<div class="wrap empty" style="text-align:center"><p>Bạn cần đăng nhập để xem trang này.</p><button class="btn p" id="login">Đăng nhập</button></div>');
     const joined = new Date(ME.created_at).toLocaleDateString("vi-VN");
     const head = `<div class="wrap acc"><div class="top"><span class="big">${esc(ME.name[0].toUpperCase())}</span><div><h1>${esc(ME.name)}</h1><span class="muted">${esc(ME.email)} · tham gia ${joined}</span></div></div>
      <nav class="tabs">${TABS.map(([k,l]) => `<a href="/${k}" class="${k===h?"on":""}">${l}${k==="thong-bao"&&ME.unread?` · ${ME.unread}`:""}</a>`).join("")}</nav>`;
     if (LISTS[h]) {
       const [k, empty] = LISTS[h];
-      setMain(head + '<p class="muted">Đang tải...</p></div>');
+      setMain(head + skBox(skCards(6)) + '</div>');
       try { const j = await api(`/api/me/${k}`); const list = j.items.map(fromApi);
         setMain(head + (list.length ? `<div class="grid" style="margin-top:16px">${list.map(m => `<div class="itm">${card(m)}<button class="rm" data-rm="${k}:${m.id}">Bỏ khỏi danh sách</button></div>`).join("")}</div>` : `<p class="empty">${empty}</p>`) + '</div>');
       } catch (x) { setMain(head + `<p class="empty">${esc(x.message)}</p></div>`); }
     } else if (h === "tai-khoan/lich-su") {
-      setMain(head + '<p class="muted">Đang tải...</p></div>');
+      setMain(head + skBox(skCards(6)) + '</div>');
       const list = await recentHistory(60);
       setMain(head + (list.length ? `<div class="strip hgrid" style="margin-top:16px">${list.map(x => contCard(x, true)).join("")}</div>` : '<p class="empty">Chưa xem phim nào. Phim bạn xem sẽ hiện ở đây để xem tiếp.</p>') + '</div>');
     } else if (h === "thong-bao") {
-      setMain(head + '<p class="muted">Đang tải...</p></div>');
+      setMain(head + skBox(skCards(6)) + '</div>');
       try { const j = await api("/api/me/notifications/list?limit=100");
         setMain(head + (j.unread ? '<button class="btn o sm" id="readall">Đánh dấu tất cả đã đọc</button>' : "") + (j.items.length ? `<div class="nlist">${j.items.map(n => nItem(n, "")).join("")}</div>` : '<p class="empty">Chưa có thông báo. Bấm "Nhận thông báo" ở trang phim để được báo khi có tập mới.</p>') + '</div>');
       } catch (x) { setMain(head + `<p class="empty">${esc(x.message)}</p></div>`); }
