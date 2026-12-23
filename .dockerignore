@@ -6,3 +6,5 @@
 *.bat
 *.md
 docs
+frontend-react/node_modules
+frontend-react/dist

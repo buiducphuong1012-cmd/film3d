@@ -291,8 +291,34 @@ if settings.frontend_dir and Path(settings.frontend_dir).is_dir():
         "tai-khoan.html": ["/tai-khoan", "/tai-khoan/{rest:path}", "/thong-bao"],
     }
 
+    # Đang chuyển dần sang React: trang có tên trong REACT_PAGES dùng bản React, còn lại dùng bản cũ.
+    # "tat-ca" = tất cả các trang.
+    REACT_NAMES = {"trang-chu": "index.html", "danh-muc": "danh-muc.html", "tim-kiem": "tim-kiem.html",
+                   "tai-khoan": "tai-khoan.html", "phim": "phim.html", "xem": "xem.html"}
+    REACT = Path(settings.react_dir)
+    _want = {n.strip().lower() for n in settings.react_pages.split(",")} - {""}
+    if "tat-ca" in _want:
+        _want = set(REACT_NAMES)
+    if _want - REACT_NAMES.keys():
+        log.warning("REACT_PAGES: không có trang tên %s", ", ".join(sorted(_want - REACT_NAMES.keys())))
+    if _want and not (REACT / "index.html").is_file():
+        log.warning("REACT_PAGES: chưa build frontend-react, tất cả trang dùng bản cũ")
+        _want = set()
+    REACT_ON = {REACT_NAMES[n] for n in _want & REACT_NAMES.keys()}
+
+    class _HashedFiles(StaticFiles):
+        """File React có mã băm trong tên, nội dung đổi thì tên đổi, nên trình duyệt được giữ lâu dài."""
+
+        def file_response(self, *args, **kwargs):
+            r = super().file_response(*args, **kwargs)
+            r.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+            return r
+
+    if REACT_ON:
+        app.mount("/app", _HashedFiles(directory=REACT / "app"), name="react")
+
     def _page(name: str):
-        path = FRONT / name
+        path = REACT / "index.html" if name in REACT_ON else FRONT / name
 
         async def serve(request: Request):
             html = path.read_text(encoding="utf-8").replace(BOOT_MARK, await _boot_script(name, request), 1)

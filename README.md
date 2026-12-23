@@ -9,6 +9,7 @@ một database MongoDB: cấu trúc dữ liệu xem ở [docs/MONGODB.md](docs/M
 phim3d-web/
 ├─ backend/            API FastAPI (app/), seed.py + sample_movies.json (phim mẫu)
 ├─ frontend/           các trang HTML + assets/css, assets/js
+├─ frontend-react/     giao diện mới bằng React + TypeScript, đang chuyển dần từng trang
 ├─ docs/MONGODB.md     cấu trúc database dùng chung với crawler
 ├─ Dockerfile, docker-compose.yml (kèm MongoDB local tuỳ chọn)
 ├─ start.sh, run-web.bat   chạy không cần Docker
@@ -72,6 +73,18 @@ frontend/
 - Sau khi sửa CSS/JS, tăng số `?v=1` trong 6 file HTML để trình duyệt tải bản mới.
 - Nếu đặt Nginx phía trước, chỉ cần chuyển tiếp mọi đường dẫn về backend.
 
+## Giao diện React (đang chuyển dần)
+
+`frontend-react/` là giao diện mới, chạy song song với `frontend/`. Biến `REACT_PAGES` trong `.env` chọn trang nào dùng
+bản React: `REACT_PAGES=tat-ca` là tất cả, hoặc chọn từng trang như `REACT_PAGES=trang-chu,phim`; để trống là tất cả dùng bản cũ. Trang React bị lỗi thì bỏ tên trang đó đi rồi chạy
+`docker compose up -d`. Trên Render: sửa giá trị `REACT_PAGES` trong `render.yaml` rồi push (`ban-cu` là tất cả dùng bản cũ).
+
+- Tên trang: `trang-chu`, `danh-muc` (gồm lịch chiếu), `tim-kiem`, `tai-khoan` (gồm thông báo), `phim`, `xem`.
+- Trong `frontend-react/src`: `pages/` mỗi trang một file, `components/` phần dùng chung, `player/` trình phát, `lib/` gọi API.
+- Docker tự build phần React. Chạy không Docker thì cần Node.js 22.22 trở lên: `cd frontend-react`, `npm ci`, `npm run build`.
+- Khi sửa giao diện React: chạy web ở cổng 3000, rồi `npm run dev` trong `frontend-react/` và mở http://localhost:5173.
+- `app.css` dùng chung cho cả hai bản.
+
 ## API web phim
 
 | Phương thức | Đường dẫn | Mô tả |
@@ -93,7 +106,7 @@ frontend/
 | GET | /api/me/history?limit= | phim xem gần nhất, mỗi phim kèm tập và vị trí xem sau cùng (`last`) |
 | GET/DELETE | /api/me/history/{movie_id} | vị trí đã xem từng tập của 1 phim / xoá khỏi lịch sử |
 
-Khi đã đăng nhập, trang xem phim tự lưu vị trí đang xem (mỗi 10 giây, khi dừng và khi rời trang); mở lại tập đó sẽ phát tiếp từ đoạn đã lưu. Trang chủ có hàng "Xem tiếp".
+Khi đã đăng nhập, trang xem phim tự lưu vị trí đang xem (mỗi 5 phút, khi dừng và khi rời trang); mở lại tập đó sẽ phát tiếp từ đoạn đã lưu. Trang chủ có hàng "Xem tiếp".
 
 Khi crawler thêm một tập mới, mọi tài khoản bật "Nhận thông báo" cho phim đó sẽ có thông báo trong chuông.
 

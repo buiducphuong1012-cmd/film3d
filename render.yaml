@@ -25,3 +25,5 @@ services:
         value: "true"
       - key: CORS_ORIGINS
         value: "*"
+      - key: REACT_PAGES       # giao diện React cho mọi trang. Quay về bản cũ: đổi thành "ban-cu" rồi push
+        value: tat-ca
