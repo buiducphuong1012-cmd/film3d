@@ -17,10 +17,12 @@ interface Events {
   /** Phát lại hoặc tua: bỏ khung "Tập tiếp theo" nếu đang hiện. */
   onResumed: () => void;
   onFailed: (failed: boolean) => void;
+  /** Trình duyệt chặn tiếng nên đang phát tắt tiếng. */
+  onSilenced: () => void;
   toast: (text: string) => void;
 }
 
-type Open = Source & { saver: ReturnType<typeof createSaver>; auto: boolean; ready: boolean; played: boolean; duration: number };
+type Open = Source & { saver: ReturnType<typeof createSaver>; ready: boolean; played: boolean; duration: number };
 
 /**
  * Điều khiển một thẻ <video>: nạp nguồn, xem tiếp, tự phát, lưu lịch sử, tự nối lại. Phần này không biết gì về React.
@@ -48,7 +50,7 @@ export function createEngine(v: HTMLVideoElement, events: Events) {
       v.currentTime = ep.resume;
       events.toast(`Xem tiếp từ ${clock(ep.resume)}`);
     }
-    if (ep.auto) void autoplay();
+    void autoplay();
   });
   on("durationchange", () => { if (ep && v.duration) ep.duration = v.duration; });
   on("play", () => { if (ep) ep.played = true; events.onResumed(); });
@@ -63,7 +65,8 @@ export function createEngine(v: HTMLVideoElement, events: Events) {
   addEventListener("pagehide", flush, { signal });
   document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); }, { signal });
 
-  // Trình duyệt chặn tự phát có tiếng (hay gặp trên điện thoại): phát tắt tiếng, vẫn không được thì chờ người xem bấm
+  // Trình duyệt chặn tự phát có tiếng (tải lại trang, mở từ link ngoài, Safari): phát tắt tiếng kèm nút "Bật tiếng".
+  // Tắt tiếng cũng không được thì chờ người xem bấm.
   async function autoplay() {
     try {
       await v.play();
@@ -72,7 +75,7 @@ export function createEngine(v: HTMLVideoElement, events: Events) {
       v.muted = true;
       try {
         await v.play();
-        events.toast("Trình duyệt chặn tiếng khi tự phát. Bấm loa để bật tiếng.");
+        events.onSilenced();
       } catch {
         v.muted = false;
         events.toast("Bấm vào video để phát");
@@ -109,10 +112,10 @@ export function createEngine(v: HTMLVideoElement, events: Events) {
   }
 
   return {
-    /** Mở một tập. auto: tự phát luôn. */
-    open(source: Source, auto: boolean) {
+    /** Mở một tập và tự phát luôn. */
+    open(source: Source) {
       flush();
-      ep = { ...source, saver: createSaver(source.save), auto, ready: false, played: false, duration: 0 };
+      ep = { ...source, saver: createSaver(source.save), ready: false, played: false, duration: 0 };
       recovery.reset();
       v.defaultPlaybackRate = v.playbackRate; // đổi nguồn sẽ đưa tốc độ về mặc định
       load(0);

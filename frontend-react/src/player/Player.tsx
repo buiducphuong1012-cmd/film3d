@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useRef, useState, type MouseEvent, type RefObject } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { icons } from "../components/icons";
 import { useToast } from "../components/Toast";
 import { AutoNextSwitch } from "./AutoNextSwitch";
@@ -24,15 +24,13 @@ interface Props {
   autoNext: boolean;
   onToggleAutoNext: () => void;
   onPlayNext: () => void;
-  /** Người xem đã yêu cầu tự phát tập sắp mở. Trình phát đọc rồi đặt lại false. */
-  playRequest: RefObject<boolean>;
 }
 
 /**
  * Khung phim. Khung .pl và thẻ <video> phải giữ nguyên khi đổi tập: React mà tạo lại thì trình duyệt thoát toàn màn hình.
  * Vì vậy không đặt key theo tập cho component này.
  */
-export function Player({ source, switching, next, theater, onToggleTheater, autoNext, onToggleAutoNext, onPlayNext, playRequest }: Props) {
+export function Player({ source, switching, next, theater, onToggleTheater, autoNext, onToggleAutoNext, onPlayNext }: Props) {
   const toast = useToast();
   const box = useRef<HTMLDivElement>(null);
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
@@ -40,6 +38,7 @@ export function Player({ source, switching, next, theater, onToggleTheater, auto
   const [playing, setPlaying] = useState(false);
   const [ended, setEnded] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [silenced, setSilenced] = useState(false); // trình duyệt chặn tiếng, chờ người xem bấm "Bật tiếng"
   const [rate, setRate] = useState(1);
   const [settings, setSettings] = useState(false);
   const [hideOverflow, setHideOverflow] = useState(false);
@@ -62,11 +61,12 @@ export function Player({ source, switching, next, theater, onToggleTheater, auto
 
   useEffect(() => {
     if (!video) return;
-    const created = createEngine(video, { toast, onFailed: (x) => onFailed(x), onEnded: () => onEnded(), onResumed: () => setEnded(false) });
+    const created = createEngine(video, { toast, onFailed: (x) => onFailed(x), onEnded: () => onEnded(), onResumed: () => setEnded(false), onSilenced: () => setSilenced(true) });
     engine.current = created;
     const stop = new AbortController();
     const on = (names: string, handler: () => void) => names.split(" ").forEach((n) => video.addEventListener(n, handler, { signal: stop.signal }));
     on("play pause ended", () => setPlaying(!video.paused && !video.ended));
+    on("volumechange", () => { if (!video.muted) setSilenced(false); });
     on("ratechange", () => setRate(video.playbackRate)); // kể cả khi trình duyệt, tiện ích đổi tốc độ
     // Trình duyệt hiện nút ⋮ khi video dùng được hình trong hình: CSS .noov đẩy nút đó ra ngoài khung.
     // Không dùng disablePictureInPicture vì sẽ khoá luôn hình trong hình của chính trình duyệt.
@@ -78,15 +78,13 @@ export function Player({ source, switching, next, theater, onToggleTheater, auto
     };
   }, [video, toast]);
 
-  // Mở tập. Chạy sau effect tạo engine ở trên, và chỉ chạy lại khi đổi tập.
-  const open = useEffectEvent((v: HTMLVideoElement) => {
-    const auto = playRequest.current || (!v.paused && !v.ended);
-    playRequest.current = false;
+  // Mở tập và tự phát. Chạy sau effect tạo engine ở trên, và chỉ chạy lại khi đổi tập.
+  const open = useEffectEvent(() => {
     setEnded(false);
     setSettings(false);
-    engine.current?.open(source, auto);
+    engine.current?.open(source);
   });
-  useEffect(() => { if (video) open(video); }, [video, source.key]);
+  useEffect(() => { if (video) open(); }, [video, source.key]);
   // Vừa chọn tập khác: lưu chỗ đang xem và bỏ khung "Tập tiếp theo" ngay, không chờ tập mới
   useEffect(() => {
     if (!switching) return;
@@ -162,7 +160,7 @@ export function Player({ source, switching, next, theater, onToggleTheater, auto
   const pausedBefore = useRef(true);
   const clickTimer = useRef<number>(undefined);
   const onPicture = (e: MouseEvent) =>
-    !!video && !(e.target as Element).closest(".vm,.vol,.nxo,.vset") && e.clientY <= video.getBoundingClientRect().bottom - CONTROLS_HEIGHT;
+    !!video && !(e.target as Element).closest(".vm,.vol,.nxo,.vset,.unm") && e.clientY <= video.getBoundingClientRect().bottom - CONTROLS_HEIGHT;
   function click(e: MouseEvent) {
     if (!onPicture(e)) return;
     clearTimeout(clickTimer.current);
@@ -171,8 +169,8 @@ export function Player({ source, switching, next, theater, onToggleTheater, auto
   /* Các nút đang ẩn: lần bấm này chỉ để hiện nút, không dừng phim và không bấm trúng nút vừa hiện ra.
      Bắt lúc nhấn xuống vì trên màn hình cảm ứng, thanh điều khiển của trình duyệt nuốt mất sự kiện click. */
   const onlyShow = useRef(false);
-  function press() {
-    onlyShow.current = quiet;
+  function press(e: PointerEvent) {
+    onlyShow.current = quiet && !(e.target as Element).closest(".unm"); // nút "Bật tiếng" luôn hiện nên bấm là chạy
     if (quiet) buttons.show();
     else buttons.extend();
   }
@@ -208,14 +206,15 @@ export function Player({ source, switching, next, theater, onToggleTheater, auto
         <button type="button" title={theaterTitle} aria-label={theaterTitle} onClick={toggleTheater}>{theater ? icons.theaterOff : icons.theater}</button>
         <button type="button" title={fullscreenTitle} aria-label={fullscreenTitle} onClick={toggleFullscreen}>{fullscreen ? icons.shrink : icons.expand}</button>
       </div>
+      {silenced && video && !failed && <button type="button" className="unm" onClick={() => { video.muted = false; }}>{icons.muted}Bật tiếng</button>}
       {OWN_VOLUME && video && <Volume video={video} />}
       {settings && video && <Settings video={video} rate={rate} step={step} downloadUrl={source.url} onStep={setStep} onClose={() => setSettings(false)} />}
       {flash && <div key={flash.id} className="flash" style={{ left: `${flash.right ? 75 : 25}%` }}>{flash.text}</div>}
       {ended && next && (
         <NextPanel
           next={next} auto={autoNext} onToggleAuto={onToggleAutoNext} onClose={() => setEnded(false)}
-          onPlay={() => { playRequest.current = true; setEnded(false); }}
-          onTimeout={() => { playRequest.current = true; setEnded(false); onPlayNext(); }}
+          onPlay={() => setEnded(false)}
+          onTimeout={() => { setEnded(false); onPlayNext(); }}
         />
       )}
       {failed && (

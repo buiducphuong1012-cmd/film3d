@@ -69,7 +69,6 @@ function WatchView({ movie: m, at }: { movie: MovieDetail; at: EpisodeRef }) {
     document.body.classList.toggle("theater", theater);
     return () => document.body.classList.remove("theater");
   }, [theater]);
-  const playRequest = useRef(false);
   const { source, progress } = useSource(m, at);
   useCountView(m.id, keyOf(at));
 
@@ -88,7 +87,7 @@ function WatchView({ movie: m, at }: { movie: MovieDetail; at: EpisodeRef }) {
       <div className="wrap">
         {episode.video_url && source ? (
           <Player
-            source={source} switching={source.key !== keyOf(at)} next={nextLink} playRequest={playRequest}
+            source={source} switching={source.key !== keyOf(at)} next={nextLink}
             theater={theater} onToggleTheater={() => setTheater(!theater)}
             autoNext={autoNext} onToggleAutoNext={toggleAutoNext} onPlayNext={() => nextLink && navigate(nextLink.href)}
           />
