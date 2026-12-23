@@ -5,6 +5,7 @@ import { episodeLabel, isSingle, TYPE_LABEL } from "../lib/movie";
 import { moviePath, watchPath } from "../lib/paths";
 import type { HistoryItem, MovieSummary, Progress } from "../lib/types";
 import { Art } from "./Art";
+import { Slider } from "./Slider";
 
 export function MovieCard({ movie: m }: { movie: MovieSummary }) {
   const episodes = isSingle(m) ? 0 : m.episode_total;
@@ -53,9 +54,9 @@ export function WideCard({ movie: m, rank }: { movie: MovieSummary; rank?: numbe
   );
 }
 
-/** Các thẻ ngang xếp một hàng, cuộn ngang. */
+/** Các thẻ ngang xếp một hàng. */
 export const WideStrip = ({ items, ranked = false }: { items: MovieSummary[]; ranked?: boolean }) => (
-  <div className="strip cw">{items.map((m, i) => <WideCard key={m.id} movie={m} rank={ranked ? i + 1 : undefined} />)}</div>
+  <Slider>{items.map((m, i) => <WideCard key={m.id} movie={m} rank={ranked ? i + 1 : undefined} />)}</Slider>
 );
 
 export function ProgressBar({ progress }: { progress?: Progress }) {

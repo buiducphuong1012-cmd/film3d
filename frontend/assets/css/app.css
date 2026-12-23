@@ -54,7 +54,8 @@ section.row{padding:34px 0 6px}
 .ep{position:absolute;bottom:8px;left:8px;background:#000a;font-size:12px;padding:2px 7px;border-radius:5px}
 .card h3{font-size:15px;margin:10px 0 0;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card small{color:var(--mute);font-size:13px}
-.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.strip::-webkit-scrollbar,.days::-webkit-scrollbar{display:none}
 .strip .wide{scroll-snap-align:start;position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;cursor:pointer}
 .wide svg{width:100%;height:100%}
 .wide div{position:absolute;inset:auto 0 0 0;padding:30px 14px 12px;background:linear-gradient(transparent,#000c)}
@@ -87,7 +88,7 @@ dt{color:var(--mute)}dd{margin:0}
 .servers button{height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
 .servers button.on{border-color:var(--acc);color:var(--acc)}
 .note{color:var(--mute);font-size:13px}
-.days{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px}
+.days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:16px}
 .days button{flex:none;height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
 .days button.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
 .sub{position:absolute;bottom:8px;right:8px;background:#0b6b5c;color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:5px}
@@ -297,6 +298,14 @@ footer a{display:block;padding:3px 0}
 .wide .ep{inset:8px 8px auto auto}
 .sk-w{aspect-ratio:16/9;border-radius:12px}
 .strip.cw{grid-auto-columns:minmax(260px,300px)}
+/* hàng phim dạng slider: máy có chuột bấm nút hai bên, màn hình cảm ứng thì vuốt */
+.slider{position:relative}
+.slider>button{position:absolute;top:50%;z-index:4;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#0b1215e6;color:var(--ink);display:grid;place-items:center;cursor:pointer;transform:translateY(-50%);box-shadow:0 6px 20px #000a;transition:opacity .2s}
+.slider>button:hover{background:var(--acc);color:var(--on)}
+.slider>button:disabled{opacity:0;pointer-events:none}
+.slider .pv{left:-16px}
+.slider .nt{right:-16px}
+@media(hover:none){.slider>button{display:none}}
 /* chế độ rạp + toàn màn hình */
 .pl .vm{position:absolute;top:12px;right:12px;z-index:5;display:flex;gap:6px;opacity:0;transition:opacity .2s}
 .pl:not(.playing) .vm,.pl:hover .vm,.pl:focus-within .vm,.pl .vm:focus-within,.pl:has(.vset) .vm{opacity:1}

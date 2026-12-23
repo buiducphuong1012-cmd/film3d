@@ -5,7 +5,7 @@ import { createBrowserRouter, RouterProvider, useRouteError } from "react-router
 import "../../frontend/assets/css/app.css";
 import { Layout } from "./components/Layout";
 import { Message, PageSkeleton } from "./components/States";
-import { CATEGORIES } from "./lib/paths";
+import { CATEGORIES, TOP_VIEWED } from "./lib/paths";
 import { AccountPage } from "./pages/AccountPage";
 import { CategoryPage, loadCategory, loadSchedule, SchedulePage } from "./pages/CategoryPage";
 import { HomePage, loadHome } from "./pages/HomePage";
@@ -31,6 +31,7 @@ const router = createBrowserRouter([
           { path: "/", loader: loadHome, Component: HomePage },
           { path: "/lich-chieu", loader: loadSchedule, Component: SchedulePage },
           ...CATEGORIES.filter((c) => c.path !== "/lich-chieu").map((c) => ({ path: c.path, loader: loadCategory, Component: CategoryPage })),
+          { path: TOP_VIEWED, loader: loadCategory, Component: CategoryPage },
           { path: "/tim-kiem", loader: loadSearch, Component: SearchPage },
           { path: "/phim/:slug", loader: loadMovie, Component: MoviePage },
           { path: "/xem/:slug/*", loader: loadWatch, Component: WatchPage },

@@ -14,3 +14,6 @@ export const CATEGORIES: { path: string; label: string; type?: MovieType }[] = [
   { path: "/hoat-hinh", label: "Hoạt hình", type: "hh" },
   { path: "/lich-chieu", label: "Lịch chiếu" },
 ];
+
+/** Danh sách theo lượt xem, mở từ "Top xem nhiều" ở trang chủ. Không có trong menu. */
+export const TOP_VIEWED = "/xem-nhieu";

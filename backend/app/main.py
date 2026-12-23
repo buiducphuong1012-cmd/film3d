@@ -93,7 +93,7 @@ def visible_episode(season: int, episode: int) -> dict:
     return {**_SHOWN, "seasons": {"$elemMatch": {"number": season, "episodes": {"$elemMatch": {"number": episode, **_SHOWN}}}}}
 
 
-SORTS = {"new": {"updated_at": -1, "id": -1}, "top": {"rating": -1, "id": -1}, "views": {"views": -1, "id": -1}}
+SORTS = {"new": {"updated_at": -1, "id": -1}, "top": {"rating": -1, "updated_at": -1, "id": -1}, "views": {"views": -1, "id": -1}}
 
 
 @app.get("/api/health")
@@ -218,7 +218,7 @@ app.include_router(reports_router)
 BOOT_MARK = "<!--P3_BOOT-->"
 BOOT_TIMEOUT = 2.5  # giây; DB chậm hơn thì trả trang trước, JS tự gọi API sau
 VN = timezone(timedelta(hours=7))
-CATEGORY_TYPES = {"/phim-moi": None, "/phim-bo": "bo", "/phim-le": "le", "/phim-3d": "3d", "/hoat-hinh": "hh"}
+CATEGORY_TYPES = {"/phim-moi": None, "/xem-nhieu": None, "/phim-bo": "bo", "/phim-le": "le", "/phim-3d": "3d", "/hoat-hinh": "hh"}
 
 
 async def _boot_list(boot: dict, **opts):
@@ -244,7 +244,12 @@ async def _fill_boot(boot: dict, name: str, request: Request):
     path, query = request.url.path.rstrip("/"), request.query_params
     page = query.get("trang", "1")
     page = min(int(page), 10_000) if re.fullmatch(r"[1-9][0-9]{0,8}", page) else 1
-    if name == "index.html":
+    if name == "index.html" and name in REACT_ON:  # khớp với loadHome trong frontend-react/src/pages/HomePage.tsx
+        await asyncio.gather(
+            _boot_list(boot, sort="top", limit=4), _boot_list(boot, sort="views", limit=10), _boot_list(boot, sort="new", limit=10),
+            *(_boot_list(boot, type=t, sort="new", limit=10) for t in get_args(MovieType)),
+            _boot_day(boot, datetime.now(VN).weekday()))
+    elif name == "index.html":
         await asyncio.gather(_boot_list(boot, limit=200), _boot_day(boot, datetime.now(VN).weekday()))
     elif name == "phim.html":
         movie = await _boot_movie(boot, request.path_params["slug"])
@@ -255,7 +260,7 @@ async def _fill_boot(boot: dict, name: str, request: Request):
     elif name == "danh-muc.html" and path == "/lich-chieu":
         await asyncio.gather(*(_boot_day(boot, d) for d in range(7)))
     elif name == "danh-muc.html":
-        await _boot_list(boot, type=CATEGORY_TYPES[path], sort="new", limit=24, page=page)
+        await _boot_list(boot, type=CATEGORY_TYPES[path], sort="views" if path == "/xem-nhieu" else "new", limit=24, page=page)
     elif name == "tim-kiem.html":
         q, kind = query.get("q", "").strip()[:100], query.get("loai", "")
         if q and (not kind or kind in get_args(MovieType)):
@@ -287,7 +292,7 @@ if settings.frontend_dir and Path(settings.frontend_dir).is_dir():
         "phim.html": ["/phim/{slug}"],
         "xem.html": ["/xem/{rest:path}"],
         "tim-kiem.html": ["/tim-kiem"],
-        "danh-muc.html": ["/phim-moi", "/phim-bo", "/phim-le", "/phim-3d", "/hoat-hinh", "/lich-chieu"],
+        "danh-muc.html": ["/phim-moi", "/xem-nhieu", "/phim-bo", "/phim-le", "/phim-3d", "/hoat-hinh", "/lich-chieu"],
         "tai-khoan.html": ["/tai-khoan", "/tai-khoan/{rest:path}", "/thong-bao"],
     }
 

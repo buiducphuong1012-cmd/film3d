@@ -4,7 +4,7 @@ import { Pager, pageParam } from "../components/Pager";
 import { Message } from "../components/States";
 import { fetchMovies, fetchSchedule } from "../lib/boot";
 import { DAYS, today } from "../lib/format";
-import { CATEGORIES } from "../lib/paths";
+import { CATEGORIES, TOP_VIEWED } from "../lib/paths";
 import { useTitle } from "../lib/useTitle";
 
 const LIMIT = 24;
@@ -14,8 +14,9 @@ export async function loadCategory({ request }: LoaderFunctionArgs) {
   const path = url.pathname.replace(/\/$/, "");
   const category = CATEGORIES.find((c) => c.path === path);
   const page = pageParam(url.searchParams);
-  const list = await fetchMovies({ type: category?.type, sort: "new", limit: LIMIT, page });
-  return { title: path === "/phim-moi" ? "Phim mới cập nhật" : category!.label, ...list };
+  const list = await fetchMovies({ type: category?.type, sort: path === TOP_VIEWED ? "views" : "new", limit: LIMIT, page });
+  const title = path === TOP_VIEWED ? "Top xem nhiều" : path === "/phim-moi" ? "Phim mới cập nhật" : category!.label;
+  return { title, ...list };
 }
 
 export function CategoryPage() {

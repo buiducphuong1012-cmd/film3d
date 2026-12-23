@@ -54,7 +54,7 @@ Cần Python 3.10 trở lên. Các trang phải mở qua `http://localhost:3000`
 | `/phim/<slug>` | Chi tiết phim (`phim.html`) |
 | `/xem/<slug>/phan-<n>/tap-<n>` | Xem phim (`xem.html`) |
 | `/tim-kiem?q=<từ khoá>&loai=bo\|le\|3d\|hh&trang=2` | Tìm kiếm (`tim-kiem.html`), không cần gõ dấu |
-| `/phim-moi`, `/phim-bo`, `/phim-le`, `/phim-3d`, `/hoat-hinh` (`?trang=2`), `/lich-chieu` | Danh mục (`danh-muc.html`) |
+| `/phim-moi`, `/xem-nhieu` (chỉ bản React), `/phim-bo`, `/phim-le`, `/phim-3d`, `/hoat-hinh` (`?trang=2`), `/lich-chieu` | Danh mục (`danh-muc.html`) |
 | `/tai-khoan`, `/tai-khoan/da-luu`, `/tai-khoan/yeu-thich`, `/tai-khoan/theo-doi`, `/tai-khoan/lich-su`, `/thong-bao` | Tài khoản (`tai-khoan.html`) |
 
 Cấu trúc frontend:
