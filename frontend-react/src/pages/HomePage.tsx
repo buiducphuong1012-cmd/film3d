@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useLoaderData } from "react-router";
 import { Art } from "../components/Art";
-import { ContinueCard, MovieGrid, MovieRow } from "../components/MovieCard";
-import { Message, SkeletonCards } from "../components/States";
+import { ContinueCard, WideStrip } from "../components/MovieCard";
+import { Message, SkeletonStrip } from "../components/States";
 import { fetchMovies, fetchSchedule } from "../lib/boot";
 import { DAYS, today } from "../lib/format";
 import { useRecentHistory } from "../lib/history";
@@ -31,23 +31,24 @@ export function HomePage() {
       <ContinueRow />
       <section className="row wrap">
         <div className="head"><h2>Top xem nhiều</h2></div>
-        <div className="strip">
-          {movies.toSorted(by("views")).slice(0, 8).map((m, i) => (
-            <a key={m.id} className="wide" href={moviePath(m.slug)}>
-              <Art movie={m} width={480} height={270} />
-              <span className="rank">{i + 1}</span>
-              <div><h3>{m.title}</h3><small>{TYPE_LABEL[m.type]} · ★ {m.rating || 0}</small></div>
-            </a>
-          ))}
-        </div>
+        <WideStrip items={movies.toSorted(by("views")).slice(0, 8)} ranked />
       </section>
       <Schedule />
-      <MovieRow title="Phim mới cập nhật" items={newest.slice(0, 12)} more="/phim-moi" />
+      <Row title="Phim mới cập nhật" items={newest.slice(0, 12)} more="/phim-moi" />
       {CATEGORIES.filter((c) => c.type).map((c) => {
         const items = movies.filter((m) => m.type === c.type).slice(0, 6);
-        return items.length > 0 && <MovieRow key={c.path} title={c.label} items={items} more={c.path} />;
+        return items.length > 0 && <Row key={c.path} title={c.label} items={items} more={c.path} />;
       })}
     </>
+  );
+}
+
+function Row({ title, items, more }: { title: string; items: MovieSummary[]; more: string }) {
+  return (
+    <section className="row wrap">
+      <div className="head"><h2>{title}</h2><a href={more}>Xem tất cả ›</a></div>
+      <WideStrip items={items} />
+    </section>
   );
 }
 
@@ -110,8 +111,8 @@ function Schedule() {
     <section className="row wrap">
       <div className="head"><h2>Lịch chiếu trong tuần</h2><a href="/lich-chieu">Xem cả tuần ›</a></div>
       <div className="days">{DAYS.map((d, i) => <button key={d} type="button" className={i === day ? "on" : ""} aria-pressed={i === day} onClick={() => setDay(i)}>{d}</button>)}</div>
-      {!items && <SkeletonCards count={6} />}
-      {items && (items.length ? <MovieGrid items={items} /> : <p className="empty">Không có phim chiếu ngày này.</p>)}
+      {!items && <SkeletonStrip />}
+      {items && (items.length ? <WideStrip items={items} /> : <p className="empty">Không có phim chiếu ngày này.</p>)}
     </section>
   );
 }

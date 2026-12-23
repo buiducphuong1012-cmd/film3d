@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { watchedPercent } from "../lib/history";
 import { clock } from "../lib/format";
-import { episodeLabel, isSingle } from "../lib/movie";
+import { episodeLabel, isSingle, TYPE_LABEL } from "../lib/movie";
 import { moviePath, watchPath } from "../lib/paths";
 import type { HistoryItem, MovieSummary, Progress } from "../lib/types";
 import { Art } from "./Art";
@@ -36,6 +36,28 @@ export function MovieRow({ title, items, more }: { title: ReactNode; items: Movi
   );
 }
 
+/** Thẻ ngang ở trang chủ. rank: số thứ hạng, hiện thay cho nhãn chất lượng và số tập. */
+export function WideCard({ movie: m, rank }: { movie: MovieSummary; rank?: number }) {
+  const episodes = isSingle(m) ? 0 : m.episode_total;
+  return (
+    <a className="wide" href={moviePath(m.slug)} title={m.title}>
+      <Art movie={m} width={480} height={270} />
+      {rank ? <span className="rank">{rank}</span> : (
+        <>
+          <span className="badge">{m.quality || "HD"}</span>
+          {!!episodes && <span className="ep">{episodes} tập</span>}
+        </>
+      )}
+      <div><h3>{m.title}</h3><small>{TYPE_LABEL[m.type]} · ★ {m.rating || 0}</small></div>
+    </a>
+  );
+}
+
+/** Các thẻ ngang xếp một hàng, cuộn ngang. */
+export const WideStrip = ({ items, ranked = false }: { items: MovieSummary[]; ranked?: boolean }) => (
+  <div className="strip cw">{items.map((m, i) => <WideCard key={m.id} movie={m} rank={ranked ? i + 1 : undefined} />)}</div>
+);
+
 export function ProgressBar({ progress }: { progress?: Progress }) {
   const percent = watchedPercent(progress);
   return percent ? <span className="prog"><i style={{ width: `${percent}%` }} /></span> : null;
@@ -46,7 +68,7 @@ export function ContinueCard({ item: m, onRemove }: { item: HistoryItem; onRemov
   const p = m.last;
   const done = !!p.duration && p.position >= p.duration - 15;
   return (
-    <a className="wide" href={watchPath(m.slug, p.season, p.episode)}>
+    <a className="wide" href={watchPath(m.slug, p.season, p.episode)} title={m.title}>
       <Art movie={m} width={480} height={270} />
       {onRemove && (
         <button type="button" className="hrm" title="Xoá khỏi lịch sử" onClick={(e) => { e.preventDefault(); onRemove(); }}>✕ Xoá</button>

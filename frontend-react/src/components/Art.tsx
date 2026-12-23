@@ -3,10 +3,10 @@ import type { MovieSummary } from "../lib/types";
 
 const STYLES = ["city", "hill", "planet", "sun", "wave", "moon"];
 
-/** Ảnh phim. Phim chưa có ảnh thì vẽ một hình SVG theo màu của phim. Khung từ 800px trở lên ưu tiên banner. */
+/** Ảnh phim. Phim chưa có ảnh thì vẽ một hình SVG theo màu của phim. Khung ngang ưu tiên banner vì poster dọc sẽ bị cắt nhiều. */
 export function Art({ movie, width: w, height: h, label = false }: { movie: MovieSummary; width: number; height: number; label?: boolean }) {
   const id = useId();
-  const src = w >= 800 ? movie.banner_url || movie.poster_url : movie.poster_url || movie.banner_url;
+  const src = w > h ? movie.banner_url || movie.poster_url : movie.poster_url || movie.banner_url;
   if (src) return <img src={src} alt={movie.title} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />;
 
   const hue = movie.style?.hue ?? (movie.id * 47) % 360;

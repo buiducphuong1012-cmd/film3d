@@ -8,6 +8,10 @@ export const SkeletonCards = ({ count = 12 }: { count?: number }) => (
   </div>
 );
 
+export const SkeletonStrip = () => (
+  <div className="strip cw">{Array.from({ length: 4 }, (_, i) => <div key={i} className="sk sk-w" />)}</div>
+);
+
 export const PageSkeleton = () => (
   <div className="skw" role="status" aria-label="Đang tải">
     <div className="wrap"><div className="sk sk-h" /><SkeletonCards /></div>

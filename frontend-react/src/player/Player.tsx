@@ -11,6 +11,7 @@ import { Volume } from "./Volume";
 const CHROMIUM = /Chrom(e|ium)\//.test(navigator.userAgent);
 // Trình duyệt khác không ẩn được nút loa gốc, còn điện thoại chỉnh bằng phím cứng: giữ âm lượng gốc
 const OWN_VOLUME = CHROMIUM && matchMedia("(hover:hover) and (pointer:fine)").matches;
+const HIDE_AFTER = 5000; // toàn màn hình: các nút tự ẩn sau 5 giây
 const CONTROLS_HEIGHT = 56; // thanh điều khiển của trình duyệt ở đáy video
 
 interface Props {
@@ -46,6 +47,15 @@ export function Player({ source, switching, next, theater, onToggleTheater, auto
   const [fullscreen, setFullscreen] = useState(false);
   const [flash, setFlash] = useState<{ id: number; text: string; right: boolean } | null>(null);
   const idle = useIdle();
+  // Toàn màn hình và đang phát: ẩn mọi nút sau 5 giây, bấm vào video mới hiện lại. Dừng phim hoặc mở menu ⚙ thì không ẩn.
+  const canHide = fullscreen && playing && !settings;
+  const buttons = useAutoHide(canHide);
+  const quiet = canHide && buttons.hidden;
+  // Nút vừa bấm còn giữ con trỏ bàn phím: bỏ ra, để phím cách dừng phim chứ không bấm nút đang ẩn
+  useEffect(() => {
+    const active = document.activeElement;
+    if (quiet && active instanceof HTMLElement && active !== video && box.current?.contains(active)) active.blur();
+  }, [quiet, video]);
 
   const onEnded = useEffectEvent(() => { if (!switching) setEnded(true); });
   const onFailed = useEffectEvent((x: boolean) => { setFailed(x); if (x) setEnded(false); });
@@ -132,10 +142,12 @@ export function Player({ source, switching, next, theater, onToggleTheater, auto
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey || (e.target as Element).closest?.("input,textarea,select,[contenteditable]")) return;
     const key = e.key.toLowerCase();
+    if (key === "tab") return buttons.show(); // đi bằng bàn phím thì phải thấy nút đang chọn
     if (key === "arrowleft") seek(-1);
     else if (key === "arrowright") seek(1);
     else if (key === "t" && !fullscreen) toggleTheater();
     else if (key === "f") void toggleFullscreen();
+    else if (key === " " && fullscreen && e.target === document.body) togglePlay();
     else return;
     e.preventDefault();
   });
@@ -156,6 +168,20 @@ export function Player({ source, switching, next, theater, onToggleTheater, auto
     clearTimeout(clickTimer.current);
     clickTimer.current = window.setTimeout(() => { if (video?.paused === pausedBefore.current) togglePlay(); }, 200);
   }
+  /* Các nút đang ẩn: lần bấm này chỉ để hiện nút, không dừng phim và không bấm trúng nút vừa hiện ra.
+     Bắt lúc nhấn xuống vì trên màn hình cảm ứng, thanh điều khiển của trình duyệt nuốt mất sự kiện click. */
+  const onlyShow = useRef(false);
+  function press() {
+    onlyShow.current = quiet;
+    if (quiet) buttons.show();
+    else buttons.extend();
+  }
+  function skipClick(e: MouseEvent) {
+    if (!onlyShow.current) return;
+    onlyShow.current = false;
+    e.stopPropagation();
+    e.preventDefault();
+  }
   function doubleClick(e: MouseEvent) {
     if (!onPicture(e)) return;
     clearTimeout(clickTimer.current);
@@ -164,11 +190,15 @@ export function Player({ source, switching, next, theater, onToggleTheater, auto
 
   const theaterTitle = `${theater ? "Thoát chế độ rạp" : "Chế độ rạp"} (t)`;
   const fullscreenTitle = `${fullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"} (f)`;
-  const classes = ["pl", playing && "playing", hideOverflow && "noov", OWN_VOLUME && "vv", idle.on && "idle"].filter(Boolean).join(" ");
+  const classes = ["pl", playing && "playing", hideOverflow && "noov", OWN_VOLUME && "vv", idle.on && "idle", quiet && "quiet", fullscreen && !quiet && "awake"].filter(Boolean).join(" ");
   return (
-    <div ref={box} className={classes} onClick={click} onDoubleClick={doubleClick} onPointerMove={OWN_VOLUME ? idle.wake : undefined}>
+    <div
+      ref={box} className={classes} onClickCapture={skipClick} onClick={click} onDoubleClick={doubleClick}
+      onPointerMove={() => { if (OWN_VOLUME) idle.wake(); if (!quiet) buttons.extend(); }}
+      onPointerDownCapture={press}
+    >
       <video
-        ref={setVideo} controls playsInline controlsList="nofullscreen nodownload noplaybackrate"
+        ref={setVideo} controls={CHROMIUM || !quiet} playsInline controlsList="nofullscreen nodownload noplaybackrate"
         style={{ width: "100%", height: "100%", background: "#000" }}
         onPointerDown={(e) => { pausedBefore.current = e.currentTarget.paused; }}
       />
@@ -210,6 +240,25 @@ function useIdle() {
   }, []);
   useEffect(() => () => clearTimeout(timer.current), []);
   return { on, wake };
+}
+
+/** Đếm giờ ẩn nút. active: được phép ẩn; mỗi lần chuyển sang true thì đếm lại từ đầu. */
+function useAutoHide(active: boolean) {
+  const [hidden, setHidden] = useState(false);
+  const timer = useRef<number>(undefined);
+  const extend = useCallback(() => {
+    clearTimeout(timer.current);
+    if (active) timer.current = window.setTimeout(() => setHidden(true), HIDE_AFTER);
+  }, [active]);
+  const show = useCallback(() => {
+    setHidden(false);
+    extend();
+  }, [extend]);
+  useEffect(() => {
+    show();
+    return () => clearTimeout(timer.current);
+  }, [show]);
+  return { hidden, show, extend };
 }
 
 /** Điện thoại/máy tính bảng: vào toàn màn hình thì xoay ngang. Video quay dọc giữ nguyên. */
