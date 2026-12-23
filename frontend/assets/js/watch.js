@@ -162,6 +162,32 @@
   });
   // Rời trang (đóng tab, bấm sang trang khác): lưu vị trí đang xem lần cuối
   addEventListener("pagehide", () => { if (leave) leave(); });
+  // Điện thoại có thể tắt hẳn trang chạy nền mà không báo pagehide, nên lưu luôn khi trang bị ẩn
+  document.addEventListener("visibilitychange", () => { if (document.hidden && leave) leave(); });
+
+  /* ----- Nhịp lưu lịch sử xem (PUT /api/me/history). Muốn gọi thưa hay dày hơn thì đổi SAVE_EVERY ----- */
+  const SAVE_EVERY = 5 * 60 * 1000; // đang phát: 5 phút một lần, tua không tính thêm
+  const PAUSE_WAIT = 2 * 1000;       // tạm dừng: chờ 2 giây, vì kéo thanh thời gian cũng làm video dừng một thoáng
+  const PAUSE_GAP = 10 * 1000;       // bấm dừng/phát liên tục: các lần lưu do tạm dừng cách nhau ít nhất 10 giây
+  // tick(): gọi thoải mái khi đang phát; paused(at): at() trả về vị trí, null là thôi không lưu; now(): lưu ngay (đổi tập, hết video, rời trang)
+  function saver(send) {
+    let sentAt = 0, sent = -1, wait;
+    const now = (pos, dur, keepalive) => {
+      clearTimeout(wait);
+      if (Math.round(pos) === sent) return; // chỗ này vừa lưu rồi
+      sent = Math.round(pos); sentAt = Date.now();
+      send(pos, dur, keepalive);
+    };
+    return {
+      now,
+      tick(pos, dur) { sentAt ||= Date.now(); if (Date.now() - sentAt >= SAVE_EVERY) now(pos, dur); },
+      paused(at) {
+        clearTimeout(wait);
+        const gap = sent < 0 ? 0 : sentAt + PAUSE_GAP - Date.now();
+        wait = setTimeout(() => { const pos = at(); if (pos !== null) now(...pos); }, Math.max(PAUSE_WAIT, gap));
+      },
+    };
+  }
 
   // Trong trang này s, e là vị trí trong danh sách, bắt đầu từ 1. Link, tên hiện ra và lịch sử xem dùng số thật (phần 1, 3... tập 1, 2, 5...).
   // Đổi số trong link thành vị trí. null = không có tập này (chưa có, đang tạm ẩn hoặc đã đổi số).
@@ -236,7 +262,7 @@
     // Vị trí đã lưu của tập này (bỏ qua nếu mới xem vài giây hoặc đã xem gần hết)
     const EN = epNum(m, s, e), sv = P[key(SN, EN)];
     const resume = sv && sv.position > 5 && (!sv.duration || sv.position < sv.duration - 15) ? sv.position : 0;
-    const save = (pos, d, ka) => saveProgress(m.id, SN, EN, pos, d, ka);
+    const save = saver((pos, d, ka) => saveProgress(m.id, SN, EN, pos, d, ka));
     const next = nxt ? {href: WI(m, nxt[0], nxt[1]), label: label(m, nxt[0], nxt[1])} : null;
     // Đến từ tự chuyển tập / "Xem ngay": tự phát luôn
     const auto = sessionStorage.getItem("p3_autoplay") === "1"; sessionStorage.removeItem("p3_autoplay");
@@ -245,13 +271,14 @@
     let cur=Math.min(resume,total),on=false,played=false;const pl=$("pl"),pg=$("pg"),tm=$("tm"),pp=$("pp");
     const draw=()=>{pg.style.width=cur/total*100+"%";tm.textContent=t(cur)};
     const tog=()=>{on=!on;played=true;pl.classList.toggle("playing",on);pp.innerHTML=on?I.pause:I.play;clearInterval(ptimer);
-      if(on){cancelNext();let k=0;ptimer=setInterval(()=>{cur=Math.min(total,cur+rate);draw();if(++k%10===0)save(cur,total);if(cur>=total){tog();if(next)startNext(next.href,next.label)}},1000)}else save(cur,total)};
+      if(on){cancelNext();ptimer=setInterval(()=>{cur=Math.min(total,cur+rate);draw();save.tick(cur,total);if(cur>=total){tog();save.now(cur,total);if(next)startNext(next.href,next.label)}},1000)}else save.paused(()=>on?null:[cur,total])};
     let rate=1;
     ctl={seek:d=>{cur=Math.max(0,Math.min(total,cur+d));draw()},rate:()=>rate,setRate:x=>{rate=x}};
-    leave=()=>{if(played)save(cur,total,true)};
+    leave=()=>{if(played)save.now(cur,total,true)};
     if(cur){draw();toast("Xem tiếp từ "+tfmt(cur))}
     $("big").onclick=tog;pp.onclick=tog;
-    bindSurface(pl,tog,e=>!!e.target.closest(".cb,.vm,.big,.nxo,.vset,a,button"));
+    // !isConnected: bấm trúng biểu tượng của nút phát, nút vừa đổi biểu tượng nên phần tử được bấm không còn trong trang
+    bindSurface(pl,tog,e=>!e.target.isConnected||!!e.target.closest(".cb,.vm,.big,.nxo,.vset,a,button"));
     if(auto)tog();
     $("tr").onclick=ev=>{const r=ev.currentTarget.getBoundingClientRect();cur=Math.round((ev.clientX-r.left)/r.width*total);draw()};
     $("vol").onclick=ev=>{const b=ev.currentTarget;b.style.opacity=b.style.opacity==="0.4"?"1":"0.4";toast(b.style.opacity==="1"?"Đã bật tiếng":"Đã tắt tiếng")};
@@ -305,11 +332,11 @@
   }
 
   // Trình phát video thật. Tạo một lần cho mỗi khung phim; đổi tập trong trang thì dùng lại đúng thẻ video đó để giữ
-  // toàn màn hình, hình trong hình, tốc độ, âm lượng. ep là tập đang mở: {url, resume, save, next, auto, turn, ready, played, last, dur}
+  // toàn màn hình, hình trong hình, tốc độ, âm lượng. ep là tập đang mở: {url, resume, save, next, auto, turn, ready, played, dur}
   let player = null; // {pl, v, open(ep)}
   function playReal(url, resume, save, next, auto) {
     if (!player?.v.isConnected) player = createPlayer($("pl"));
-    player.open({url, resume, save, next, auto, turn: drawn, ready: false, played: false, last: 0, dur: 0});
+    player.open({url, resume, save, next, auto, turn: drawn, ready: false, played: false, dur: 0});
   }
 
   function createPlayer(pl) {
@@ -347,10 +374,13 @@
     v.addEventListener("pointerdown", () => { before = v.paused; });
     bindSurface(pl, () => { if (v.paused !== before) return; v.paused ? v.play().catch(() => {}) : v.pause(); },
       e => !!e.target.closest(".vm,.vol,.nxo,.vset") || e.clientY > v.getBoundingClientRect().bottom - 56);
-    // Lưu mỗi 10 giây khi đang phát, khi dừng và khi xem hết
-    v.addEventListener("timeupdate", () => { if (canSave() && Math.abs(v.currentTime - ep.last) >= 10) { ep.last = v.currentTime; ep.save(v.currentTime, v.duration); } });
-    v.addEventListener("pause", () => { if (canSave() && !v.ended) ep.save(v.currentTime, v.duration); });
-    v.addEventListener("ended", () => { ep.save(v.duration, v.duration); if (ep.next && ep.turn === drawn) startNext(ep.next.href, ep.next.label); });
+    // Lưu theo nhịp của saver() khi đang phát, khi dừng hẳn và khi xem hết
+    v.addEventListener("timeupdate", () => { if (canSave() && !v.paused) ep.save.tick(v.currentTime, v.duration); });
+    v.addEventListener("pause", () => { 
+      const mine = ep;
+      if (canSave() && !v.ended) ep.save.paused(() => ep === mine && v.paused && !v.ended && canSave() ? [v.currentTime, v.duration] : null);
+    });
+    v.addEventListener("ended", () => { ep.save.now(v.duration, v.duration); if (ep.next && ep.turn === drawn) startNext(ep.next.href, ep.next.label); });
     v.addEventListener("durationchange", () => { if (v.duration) ep.dur = v.duration; });
 
     function loadHls() {
@@ -383,7 +413,7 @@
         pip: document.pictureInPictureEnabled ? () => document.pictureInPictureElement ? document.exitPictureInPicture() : v.requestPictureInPicture() : null,
         download: x.url,
       };
-      leave = () => { if (x.ready && x.played && !v.ended) x.save(rv.at(), x.dur, true); };
+      leave = () => { if (x.ready && x.played && !v.ended) x.save.now(rv.at(), x.dur, true); };
       load(0);
     }
     return {pl, v, open};
