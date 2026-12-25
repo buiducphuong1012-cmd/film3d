@@ -9,10 +9,12 @@ import { Settings } from "./Settings";
 import { Volume } from "./Volume";
 
 const CHROMIUM = /Chrom(e|ium)\//.test(navigator.userAgent);
+const FIREFOX = /Firefox\//.test(navigator.userAgent);
 // Trình duyệt khác không ẩn được nút loa gốc, còn điện thoại chỉnh bằng phím cứng: giữ âm lượng gốc
 const OWN_VOLUME = CHROMIUM && matchMedia("(hover:hover) and (pointer:fine)").matches;
 const HIDE_AFTER = 5000; // toàn màn hình: các nút tự ẩn sau 5 giây
 const CONTROLS_HEIGHT = 56; // thanh điều khiển của trình duyệt ở đáy video
+const CONTROLS_HEIGHT_FULL = 76; // toàn màn hình: tính trọn nút phát, để bấm trúng mép nút không bị coi là bấm vào hình
 
 interface Props {
   source: Source;
@@ -46,7 +48,7 @@ export function Player({ source, switching, next, theater, onToggleTheater, auto
   const [fullscreen, setFullscreen] = useState(false);
   const [flash, setFlash] = useState<{ id: number; text: string; right: boolean } | null>(null);
   const idle = useIdle();
-  // Toàn màn hình và đang phát: ẩn mọi nút sau 5 giây, bấm vào video mới hiện lại. Dừng phim hoặc mở menu ⚙ thì không ẩn.
+  // Toàn màn hình và đang phát: ẩn mọi nút sau 5 giây hoặc khi bấm vào video, bấm lần nữa thì hiện lại. Dừng phim hoặc mở menu ⚙ thì không ẩn.
   const canHide = fullscreen && playing && !settings;
   const buttons = useAutoHide(canHide);
   const quiet = canHide && buttons.hidden;
@@ -145,7 +147,7 @@ export function Player({ source, switching, next, theater, onToggleTheater, auto
     else if (key === "arrowright") seek(1);
     else if (key === "t" && !fullscreen) toggleTheater();
     else if (key === "f") void toggleFullscreen();
-    else if (key === " " && fullscreen && e.target === document.body) togglePlay();
+    else if (key === " " && fullscreen && (e.target === document.body || (e.target === video && !video?.controls))) togglePlay();
     else return;
     e.preventDefault();
   });
@@ -156,23 +158,37 @@ export function Player({ source, switching, next, theater, onToggleTheater, auto
   }, []);
 
   /* Bấm vào hình: phát/dừng (chờ 200ms xem có phải bấm đúp). Bấm đúp: toàn màn hình.
-     Firefox tự phát/dừng khi bấm vào video: ghi trạng thái lúc nhấn chuột để không đảo 2 lần. */
+     Toàn màn hình và đang phát thì bấm vào hình là ẩn nút, phim vẫn chạy; dừng bằng nút phát hoặc phím cách.
+     Có trình duyệt tự phát/dừng khi bấm vào video: ghi trạng thái lúc nhấn chuột để không đảo 2 lần. */
   const pausedBefore = useRef(true);
   const clickTimer = useRef<number>(undefined);
   const onPicture = (e: MouseEvent) =>
-    !!video && !(e.target as Element).closest(".vm,.vol,.nxo,.vset,.unm") && e.clientY <= video.getBoundingClientRect().bottom - CONTROLS_HEIGHT;
+    !!video && !(e.target as Element).closest(".vm,.vol,.nxo,.vset,.unm") && e.clientY <= video.getBoundingClientRect().bottom - (fullscreen ? CONTROLS_HEIGHT_FULL : CONTROLS_HEIGHT);
   function click(e: MouseEvent) {
     if (!onPicture(e)) return;
+    if (fullscreen && settings) return; // menu ⚙ đang mở: lần bấm này chỉ để đóng menu
+    if (canHide && touching.current) return; // đã xử lý ở release
+    tapPicture(canHide ? buttons.hide : togglePlay);
+  }
+  /** Chờ 200ms rồi mới làm. Trạng thái phát đã đổi nghĩa là trình duyệt đã tự phát/dừng vì cú bấm này. */
+  function tapPicture(action: () => void) {
     clearTimeout(clickTimer.current);
-    clickTimer.current = window.setTimeout(() => { if (video?.paused === pausedBefore.current) togglePlay(); }, 200);
+    clickTimer.current = window.setTimeout(() => { if (video?.paused === pausedBefore.current) action(); }, 200);
   }
   /* Các nút đang ẩn: lần bấm này chỉ để hiện nút, không dừng phim và không bấm trúng nút vừa hiện ra.
      Bắt lúc nhấn xuống vì trên màn hình cảm ứng, thanh điều khiển của trình duyệt nuốt mất sự kiện click. */
   const onlyShow = useRef(false);
+  const touching = useRef(false);
   function press(e: PointerEvent) {
+    pausedBefore.current = !!video?.paused;
+    touching.current = e.pointerType === "touch";
     onlyShow.current = quiet && !(e.target as Element).closest(".unm"); // nút "Bật tiếng" luôn hiện nên bấm là chạy
     if (quiet) buttons.show();
     else buttons.extend();
+  }
+  /** Nhấc ngón tay: ẩn nút. Không chờ click được, lý do như trên. */
+  function release(e: PointerEvent) {
+    if (touching.current && canHide && !onlyShow.current && onPicture(e)) tapPicture(buttons.hide);
   }
   function skipClick(e: MouseEvent) {
     if (!onlyShow.current) return;
@@ -193,13 +209,14 @@ export function Player({ source, switching, next, theater, onToggleTheater, auto
     <div
       ref={box} className={classes} onClickCapture={skipClick} onClick={click} onDoubleClick={doubleClick}
       onPointerMove={() => { if (OWN_VOLUME) idle.wake(); if (!quiet) buttons.extend(); }}
-      onPointerDownCapture={press}
+      onPointerDownCapture={press} onPointerUp={release}
     >
       <video
         ref={setVideo} controls={CHROMIUM || !quiet} playsInline controlsList="nofullscreen nodownload noplaybackrate"
         style={{ width: "100%", height: "100%", background: "#000" }}
-        onPointerDown={(e) => { pausedBefore.current = e.currentTarget.paused; }}
       />
+      {/* Firefox không báo cho trang biết khi bấm vào video đang có thanh điều khiển: đặt lớp trong suốt để nhận cú bấm */}
+      {FIREFOX && fullscreen && playing && !quiet && <div style={{ position: "absolute", inset: `0 0 ${CONTROLS_HEIGHT_FULL}px` }} />}
       <div className="vm">
         {next && <AutoNextSwitch on={autoNext} onToggle={onToggleAutoNext} />}
         <button type="button" data-vset title="Cài đặt" aria-label="Cài đặt" aria-expanded={settings} onClick={() => setSettings(!settings)}>{icons.gear}</button>
@@ -253,11 +270,15 @@ function useAutoHide(active: boolean) {
     setHidden(false);
     extend();
   }, [extend]);
+  const hide = useCallback(() => {
+    clearTimeout(timer.current);
+    setHidden(true);
+  }, []);
   useEffect(() => {
     show();
     return () => clearTimeout(timer.current);
   }, [show]);
-  return { hidden, show, extend };
+  return { hidden, show, hide, extend };
 }
 
 /** Điện thoại/máy tính bảng: vào toàn màn hình thì xoay ngang. Video quay dọc giữ nguyên. */
