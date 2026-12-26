@@ -46,8 +46,8 @@ export function Settings({ video, rate, step, downloadUrl, onStep, onClose }: Pr
           </button>
         ))}
       </div>
-      <h4 className="kb">Bước tua</h4>
-      <div className="opts kb">
+      <h4>Bước tua</h4>
+      <div className="opts">
         {SEEK_STEPS.map((x) => (
           <button key={x} type="button" className={x === step ? "on" : ""} onClick={() => { onStep(x); toast(`Mỗi lần tua ${x} giây`); }}>{x} giây</button>
         ))}

@@ -345,10 +345,23 @@ body.theater .pl>.art{opacity:.6}
 .pl .vset .opts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .pl .vset .opts button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px;cursor:pointer;font-size:13px}
 .pl .vset .opts button.on{background:var(--acc);color:var(--on);border-color:transparent;font-weight:700}
-/* Bước tua chỉ dùng với phím ← →: ẩn trên máy chỉ có cảm ứng */
+/* Bản cũ (watch.js) không có nút tua cho màn hình cảm ứng, Bước tua chỉ dùng với phím ← →: ẩn. Bản React có nút .skb nên luôn hiện. */
 @media(hover:none) and (pointer:coarse){.pl .vset .kb{display:none}}
 .pl .vset .it{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 6px;border-radius:8px;cursor:pointer;text-align:left;color:inherit;font-size:14px}
 .pl .vset .it:hover{background:#ffffff12}
+/* điện thoại: khung video quá thấp, menu bị cắt gần hết. Đưa xuống đáy màn hình cho thấy đủ các mục */
+@media(max-width:600px),(pointer:coarse) and (max-height:500px){.pl:not(:fullscreen) .vset{position:fixed;inset:auto 0 0;z-index:60;width:auto;max-height:75vh;border-width:1px 0 0;border-radius:16px 16px 0 0;padding:16px 14px calc(14px + env(safe-area-inset-bottom));background:#0b1215}}
+@media(pointer:coarse){.pl .vset .opts button{padding:9px 13px}}
+/* toàn màn hình trên điện thoại xoay ngang: nới rộng cho đỡ phải cuộn */
+@media(pointer:coarse) and (max-height:500px){.pl:fullscreen .vset{width:min(460px,calc(100% - 24px));max-height:calc(100% - 72px)}}
+/* nút tua trên màn hình cảm ứng */
+.pl .skb{position:absolute;top:50%;z-index:5;width:52px;height:52px;border:0;border-radius:50%;background:#000a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;transform:translateY(-50%);touch-action:manipulation}
+.pl .skb span{font-size:12px;font-weight:700;line-height:1}
+.pl .skb.bk{left:16px}
+.pl .skb.fw{right:16px}
+.pl:fullscreen .skb{width:64px;height:64px}
+.pl:fullscreen .skb.bk{left:12%}
+.pl:fullscreen .skb.fw{right:12%}
 /* ẩn nút ⋮ (rộng 48px, ngoài cùng bên phải) của trình duyệt: nới thanh điều khiển cho nút đó ra ngoài khung, thanh thời gian giữ nguyên bề rộng (trừ 48px và 2 x 16px đệm) */
 .pl.noov video::-webkit-media-controls-panel{margin-right:-48px}
 .pl.noov video::-webkit-media-controls-timeline{width:calc(100% - 80px)}

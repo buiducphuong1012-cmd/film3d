@@ -12,7 +12,9 @@ const CHROMIUM = /Chrom(e|ium)\//.test(navigator.userAgent);
 const FIREFOX = /Firefox\//.test(navigator.userAgent);
 // Trình duyệt khác không ẩn được nút loa gốc, còn điện thoại chỉnh bằng phím cứng: giữ âm lượng gốc
 const OWN_VOLUME = CHROMIUM && matchMedia("(hover:hover) and (pointer:fine)").matches;
-const HIDE_AFTER = 5000; // toàn màn hình: các nút tự ẩn sau 5 giây
+// Máy cảm ứng không có phím ← → nên cần nút tua trên hình
+const TOUCH = matchMedia("(pointer:coarse)").matches;
+const HIDE_AFTER = 5000; // các nút tự ẩn sau 5 giây
 const CONTROLS_HEIGHT = 56; // thanh điều khiển của trình duyệt ở đáy video
 const CONTROLS_HEIGHT_FULL = 76; // toàn màn hình: tính trọn nút phát, để bấm trúng mép nút không bị coi là bấm vào hình
 
@@ -52,6 +54,10 @@ export function Player({ source, switching, next, theater, onToggleTheater, auto
   const canHide = fullscreen && playing && !settings;
   const buttons = useAutoHide(canHide);
   const quiet = canHide && buttons.hidden;
+  // Nút tua nằm giữa hình nên ngoài toàn màn hình cũng tự ẩn khi đang phát, chạm vào video thì hiện lại
+  const seekHide = useAutoHide(TOUCH && playing && !fullscreen);
+  const seekHidden = fullscreen ? quiet : seekHide.hidden;
+  const showSeek = TOUCH && !!video && !seekHidden && !failed && !(ended && next) && !(silenced && !fullscreen);
   // Nút vừa bấm còn giữ con trỏ bàn phím: bỏ ra, để phím cách dừng phim chứ không bấm nút đang ẩn
   useEffect(() => {
     const active = document.activeElement;
@@ -163,7 +169,7 @@ export function Player({ source, switching, next, theater, onToggleTheater, auto
   const pausedBefore = useRef(true);
   const clickTimer = useRef<number>(undefined);
   const onPicture = (e: MouseEvent) =>
-    !!video && !(e.target as Element).closest(".vm,.vol,.nxo,.vset,.unm") && e.clientY <= video.getBoundingClientRect().bottom - (fullscreen ? CONTROLS_HEIGHT_FULL : CONTROLS_HEIGHT);
+    !!video && !(e.target as Element).closest(".vm,.vol,.nxo,.vset,.unm,.skb") && e.clientY <= video.getBoundingClientRect().bottom - (fullscreen ? CONTROLS_HEIGHT_FULL : CONTROLS_HEIGHT);
   function click(e: MouseEvent) {
     if (!onPicture(e)) return;
     if (fullscreen && settings) return; // menu ⚙ đang mở: lần bấm này chỉ để đóng menu
@@ -179,12 +185,15 @@ export function Player({ source, switching, next, theater, onToggleTheater, auto
      Bắt lúc nhấn xuống vì trên màn hình cảm ứng, thanh điều khiển của trình duyệt nuốt mất sự kiện click. */
   const onlyShow = useRef(false);
   const touching = useRef(false);
+  const seekWasHidden = useRef(false); // cú chạm làm hiện nút tua thì không được tính là bấm nút đó
   function press(e: PointerEvent) {
     pausedBefore.current = !!video?.paused;
     touching.current = e.pointerType === "touch";
     onlyShow.current = quiet && !(e.target as Element).closest(".unm"); // nút "Bật tiếng" luôn hiện nên bấm là chạy
     if (quiet) buttons.show();
     else buttons.extend();
+    seekWasHidden.current = seekHidden;
+    seekHide.show();
   }
   /** Nhấc ngón tay: ẩn nút. Không chờ click được, lý do như trên. */
   function release(e: PointerEvent) {
@@ -226,7 +235,15 @@ export function Player({ source, switching, next, theater, onToggleTheater, auto
       {silenced && video && !failed && <button type="button" className="unm" onClick={() => { video.muted = false; }}>{icons.muted}Bật tiếng</button>}
       {OWN_VOLUME && video && <Volume video={video} />}
       {settings && video && <Settings video={video} rate={rate} step={step} downloadUrl={source.url} onStep={setStep} onClose={() => setSettings(false)} />}
-      {flash && <div key={flash.id} className="flash" style={{ left: `${flash.right ? 75 : 25}%` }}>{flash.text}</div>}
+      {showSeek && ([-1, 1] as const).map((direction) => {
+        const label = `${direction < 0 ? "Tua lùi" : "Tua tới"} ${step} giây`;
+        return (
+          <button key={direction} type="button" className={`skb ${direction < 0 ? "bk" : "fw"}`} title={label} aria-label={label} onClick={() => { if (!seekWasHidden.current) seek(direction); }}>
+            {direction < 0 ? icons.back10 : icons.fwd10}<span>{step}</span>
+          </button>
+        );
+      })}
+      {flash && <div key={flash.id} className="flash" style={{ left: `${TOUCH ? (flash.right ? 66 : 34) : flash.right ? 75 : 25}%` }}>{flash.text}</div>}
       {ended && next && (
         <NextPanel
           next={next} auto={autoNext} onToggleAuto={onToggleAutoNext} onClose={() => setEnded(false)}
