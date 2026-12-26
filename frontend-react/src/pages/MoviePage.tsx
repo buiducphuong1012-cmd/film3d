@@ -117,7 +117,7 @@ function MovieView({ movie: m, related }: { movie: MovieDetail; related: MovieSu
               <a key={e.number} className="erow" href={watchPath(m.slug, s.number, e.number)}>
                 <span className="i">{e.number}</span>
                 <EpisodeThumb movie={m} season={s.number} episode={e} />
-                <div><span className="chip chip s">NGUỒN RIÊNG</span><h3>{episodeName(m, e)}</h3><time>{dateText(s.release_date)}</time></div>
+                <div><span className="chip chip s">NGUỒN RIÊNG</span><h3>{episodeName(m, e)}</h3><time>{dateText(e.release_date || s.release_date)}</time></div>
               </a>
             ))}
           </details>

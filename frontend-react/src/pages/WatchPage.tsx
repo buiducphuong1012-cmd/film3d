@@ -104,7 +104,7 @@ function WatchView({ movie: m, at }: { movie: MovieDetail; at: EpisodeRef }) {
             <h1>{label}</h1>
             <div className="meta">
               <span>{icons.server} Máy chủ riêng</span><span className="chip g chip s">Bản dịch 6.0</span><span>{durationText(episode.duration_min)}</span>
-              <span>Phát hành {dateText(season.release_date)}</span><span>{compactNumber(m.views ?? 0)} lượt xem</span>
+              <span>Phát hành {dateText(episode.release_date || season.release_date)}</span><span>{compactNumber(m.views ?? 0)} lượt xem</span>
             </div>
             <p style={{ color: "#d7e0e1" }}>{m.description}</p>
             <div className="acts">
@@ -158,7 +158,7 @@ function EpisodeList({ movie: m, at, progress, link }: { movie: MovieDetail; at:
                   {on && <span className="now">Đang xem</span>}
                 </div>
                 <h3>{episodeName(m, e)}</h3>
-                <time>{dateText(season.release_date)}</time>
+                <time>{dateText(e.release_date || season.release_date)}</time>
               </div>
             </Link>
           );

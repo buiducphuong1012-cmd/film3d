@@ -178,7 +178,7 @@ const nS=m=>m.S?Math.max(1,m.S.length):m.api?Math.max(1,m.sc||1):m.ep?1+(m.id%3)
 const nE=(m,s)=>m.S?Math.max(1,m.S[s-1]?.eps.length||0):m.api?1:m.ep?4+((m.id+s)%5):1;
 const totalE=m=>Array.from({length:nS(m)},(_,i)=>nE(m,i+1)).reduce((a,b)=>a+b,0);
 const dur=(m,s,e)=>m.S?((x)=>!x?"":x>=60?`${Math.floor(x/60)} giờ ${x%60} phút`:`${x} phút`)(m.S[s-1]?.eps[e-1]?.duration_min):m.ep?`${40+((m.id*7+s*3+e*5)%20)} phút`:"1 giờ 58 phút";
-const day0=(m,s)=>m.S?(m.S[s-1]?.date||"").split("-").reverse().join("/"):`${pad(1+((m.id*3+s*5)%27))}/${pad(1+((m.id+s*2)%11))}/${m.y}`;
+const day0=(m,s,e)=>m.S?(m.S[s-1]?.eps[e-1]?.release_date||m.S[s-1]?.date||"").split("-").reverse().join("/"):`${pad(1+((m.id*3+s*5)%27))}/${pad(1+((m.id+s*2)%11))}/${m.y}`;
 const fmt=n=>n>=1e6?(n/1e6).toFixed(1).replace(".",",")+" triệu":n>=1e3?(n/1e3).toFixed(1).replace(".",",")+"K":String(n);
 const views=m=>m.v??m.id*937%5000+400,likes=m=>m.l??m.id*83117%1900000+12000;
 const epName=(m,s,e)=>m.ep?`Phần ${s} · Tập ${e}`:"Phần 1 · FULL";

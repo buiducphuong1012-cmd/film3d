@@ -6,6 +6,8 @@ export interface Episode {
   name?: string;
   duration_min?: number;
   video_url?: string;
+  /** Tập cũ không có, khi đó lấy ngày của phần. */
+  release_date?: string;
 }
 
 export interface Season {
