@@ -36,6 +36,7 @@ seasons: [{
   number: int, release_date: "YYYY-MM-DD",
   episodes: [{number: int, name: str, duration_min: int, video_url: str, sub: "vietsub" | "thuyetminh",
               source: str, hf_path: str, origin_url: str, hidden: bool,
+              origin_site?: "facebook" | "youtube" | "other", origin_channel?: str,
               release_date?: "YYYY-MM-DD"}]   (hidden: không có = false; release_date: không có = lấy của phần)
 }]
 ```
@@ -51,6 +52,8 @@ Quy tắc:
 - `release_date` của tập: crawler ghi ngày tải xong (giờ Việt Nam) khi thêm tập mới; admin chuyển tập sang phần khác thì ghi
   ngày đang hiện vào tập nếu chưa có. Web ưu tiên ngày của tập, không có (tập cũ) thì lấy ngày của phần.
   Crawler tải lại tập đã có thì không đổi ngày.
+- Nguồn của tập: `origin_url` là link gốc đã tải, `origin_site` là loại nguồn (suy từ link), `origin_channel` là tên kênh/trang
+  đăng video (chuỗi rỗng khi không lấy được). Tập tải trước 27/12/2026 không có hai trường sau.
 - Đổi số tập không đổi `hf_path`, nên tên file có thể khác số tập. Crawler phải kiểm tra đường dẫn sắp upload không phải là
   `hf_path` của tập khác, nếu phải thì dùng tên `tap-{n}-{id job}.mp4`.
 - Admin sửa thông tin phim thì không đổi `slug` (nằm trong link và đường dẫn file Hugging Face) và `updated_at`.
@@ -63,7 +66,7 @@ Quy tắc:
 
 ## jobs (chỉ crawler)
 `{movie_id, season, episode, url, sub, status: queued|downloading|uploading|paused|done|failed|cancelled, progress,
-phase, error, video_url, pause_requested, conflict, created_at, started_at, updated_at}`
+phase, error, video_url, source_title, source_channel, pause_requested, conflict, created_at, started_at, updated_at}`
 - `conflict` (chuỗi lý do): admin đặt khi số tập của job lỗi/đã huỷ giờ là tập khác. Crawler không cho Thử lại job này.
 
 ## crawler_state (chỉ crawler)

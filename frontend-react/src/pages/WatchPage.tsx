@@ -13,7 +13,7 @@ import { post } from "../lib/api";
 import { fetchMovie } from "../lib/boot";
 import { compactNumber, dateText } from "../lib/format";
 import { fetchProgress, saveProgress } from "../lib/history";
-import { durationText, episodeLabel, episodeName, findEpisode, isSingle, nextEpisode, type EpisodeRef } from "../lib/movie";
+import { durationText, episodeLabel, episodeName, findEpisode, isSingle, nextEpisode, originText, type EpisodeRef } from "../lib/movie";
 import { moviePath, watchPath } from "../lib/paths";
 import type { MovieDetail, Progress } from "../lib/types";
 import { useTitle } from "../lib/useTitle";
@@ -74,6 +74,7 @@ function WatchView({ movie: m, at }: { movie: MovieDetail; at: EpisodeRef }) {
 
   const link = (r: EpisodeRef) => watchPath(m.slug, r.season.number, r.episode.number);
   const label = episodeLabel(m, season.number, episode.number);
+  const origin = originText(episode);
   const next = nextEpisode(m, at);
   const nextLink = next && { href: link(next), label: episodeLabel(m, next.season.number, next.episode.number) };
 
@@ -105,6 +106,7 @@ function WatchView({ movie: m, at }: { movie: MovieDetail; at: EpisodeRef }) {
             <div className="meta">
               <span>{icons.server} Máy chủ riêng</span><span className="chip g chip s">Bản dịch 6.0</span><span>{durationText(episode.duration_min)}</span>
               <span>Phát hành {dateText(episode.release_date || season.release_date)}</span><span>{compactNumber(m.views ?? 0)} lượt xem</span>
+              {origin && <span>Nguồn: {origin}</span>}
             </div>
             <p style={{ color: "#d7e0e1" }}>{m.description}</p>
             <div className="acts">

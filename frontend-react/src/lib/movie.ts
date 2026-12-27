@@ -36,3 +36,10 @@ export function nextEpisode(m: MovieDetail, { season, episode }: EpisodeRef): Ep
   const first = nextSeason?.episodes[0];
   return nextSeason && first ? { season: nextSeason, episode: first } : null;
 }
+
+const SITES: Record<string, string> = { facebook: "Facebook", youtube: "YouTube" };
+
+/** Nguồn của tập: "Facebook · Tên kênh". Thiếu phần nào thì bỏ phần đó, không có gì thì trả về chuỗi rỗng. */
+export function originText(e: Episode): string {
+  return [SITES[e.origin_site ?? ""], e.origin_channel].filter(Boolean).join(" · ");
+}

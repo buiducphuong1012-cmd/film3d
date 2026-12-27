@@ -8,6 +8,9 @@ export interface Episode {
   video_url?: string;
   /** Tập cũ không có, khi đó lấy ngày của phần. */
   release_date?: string;
+  /** Loại nguồn và tên kênh đăng video gốc. Tập cũ có thể không có. */
+  origin_site?: "facebook" | "youtube" | "other";
+  origin_channel?: string;
 }
 
 export interface Season {
